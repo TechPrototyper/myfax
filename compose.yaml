@@ -1,0 +1,18 @@
+# docker compose up -d   (oder: container run ... mit Apple 'container')
+services:
+  myfax:
+    build: .
+    ports: ["8765:8765"]
+    environment:
+      MYFAX_TOKEN: "file:/run/secrets/myfax_token"
+      MYFAX_CONFIG: /config/config.yaml
+    volumes:
+      - myfax-data:/data
+      - ./myfax-data/config.yaml:/config/config.yaml:ro
+    secrets: [myfax_token, fritz_password]
+    restart: unless-stopped
+secrets:
+  myfax_token: { file: ./secrets/myfax_token }
+  fritz_password: { file: ./secrets/fritz_password }
+volumes:
+  myfax-data:

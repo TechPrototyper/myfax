@@ -1,0 +1,83 @@
+# MyFax
+
+Containerisierbarer Faxserver mit Warteschlange, austauschbaren Transport-Treibern (zunächst
+FRITZ!Box), REST/OpenAPI, Ereignisstrom (SSE) und einer Kommandozeile `fax` mit kubectl-artigen
+Kontexten (lokale oder entfernte Instanz). Clients (Swift/macOS/iOS), MCP-Server, App Intents und
+AppleScript sind in Planung und bauen auf derselben API auf.
+
+**Stand 0.1 (Entwicklung):** Server, Queue, Mock- und FRITZ!Box-Transport, CLI, Tests. Der
+FRITZ!Box-Transport ist aus einer produktiv genutzten Vorgängerlösung portiert, in dieser
+Repository-Fassung aber noch **nicht gegen eine echte Box getestet** (siehe „Offen").
+
+## Schnellstart (ohne Container)
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/faxd init ./myfax-data          # legt config.yaml an, gibt den Token aus
+# config.yaml: Box-Adresse/Benutzer eintragen, Profil mit eigener Faxnummer setzen
+.venv/bin/faxd run --config ./myfax-data/config.yaml
+```
+
+Zum Ausprobieren ohne Box einen Mock-Transport eintragen:
+
+```yaml
+transports:
+  - {name: mock, type: mock, options: {step_delay_s: 0.5}}
+default_transport: mock
+```
+
+```bash
+fax config set-context local --server http://127.0.0.1:8765 --token <TOKEN> --use
+fax profile set default --number 040123456 --display-name "Muster GmbH" --address-line "Muster GmbH"
+fax send brief.pdf --to 040987654 --cover-ref "Az. 1/26" --wait
+fax list; fax log -f; fax lines; fax doctor
+```
+
+## Container
+
+```bash
+docker build -t myfax .                        # schlank: PDF, Bilder, Text
+docker build --target full -t myfax:full .     # + LibreOffice für Word/Excel/…
+```
+
+Siehe `compose.yaml`. Token und Box-Kennwort als Secret-Dateien (`file:/run/secrets/…`).
+Die Box muss aus dem Container per HTTP erreichbar sein.
+
+## Bausteine
+
+| Teil | Aufgabe |
+|---|---|
+| `core/service.py` | Operationskatalog: alle Funktionen des Servers; alle Schnittstellen sind Fassaden davor |
+| `core/worker.py` | pro Transport (Leitung) ein Thread, ein Auftrag zur Zeit |
+| `transports/` | `fritzbox` (SFF-Upload), `mock`; Treiber für Anbieter-APIs/Softfax geplant |
+| `render/` | beliebige Eingaben → PDF, Deckblatt, Sendebericht |
+| `server/app.py` | REST + SSE; Spezifikation unter `/openapi.json` |
+| `cli/` | `fax` |
+
+## Wichtige Regeln
+
+* **Kein automatischer Wiederholungsversuch nach Verbindungsaufbau.** Ein Abbruch mitten in der
+  Übertragung kann beim Empfänger ein Teilfax hinterlassen. Standard ist deshalb: Wiederholung nur
+  bei `not_connected` (besetzt, keine Antwort, Transport weg). `--retry-on after_connect` ist
+  ausdrückliches Opt-in.
+* **Ausgang unklar (`unknown`) wird nie automatisch wiederholt**, auch nicht nach einem Neustart
+  während der Übertragung. `fax resubmit --force` bestätigt das Risiko einer Doppelzustellung.
+* **Zeitsperre im Server** (`--send-at`, `--not-after`, `--window`), nicht in Skripten.
+* Das Aktenzeichen auf dem Deckblatt wird nie geraten.
+* Sendebericht = Zugangsindiz, kein Zugangsbeweis.
+* `cmd`-Hooks führen Programme auf dem Server aus und sind standardmäßig aus.
+
+## Exit-Codes der CLI
+
+`0` ok · `10` abgelehnt · `11` Server nicht erreichbar · `12` nie verbunden · `13` Abbruch nach
+Verbindungsaufbau (Teilfax möglich) · `14` Ausgang unklar · `15` Wartezeit abgelaufen ·
+`16` abgebrochen · `17` verfallen · `20` Eingabefehler · `21` nicht angemeldet
+
+## Offen
+
+* FRITZ!Box-Transport gegen echte Box prüfen, insbesondere die Abbildung der Box-Statuscodes auf
+  Phasen und `--resolution standard`.
+* Empfang: Adapter für den Faxeingang der Box (SMB-Pull aus der Vorgängerlösung) portieren.
+* Transport-Treiber für Anbieter-APIs und Softfax (Asterisk/spandsp).
+* MCP-Server, DEVONthink-Auflösung im Client, Swift-Clients, Installer.
+* Rechte, Lizenz und Herkunft: siehe `NOTICE.md`.

@@ -1,0 +1,7 @@
+.venv
+.git
+tests
+legacy_import
+data
+*.egg-info
+__pycache__
