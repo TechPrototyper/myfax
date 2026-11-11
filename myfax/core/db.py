@@ -23,7 +23,7 @@ CREATE INDEX IF NOT EXISTS events_job ON events(job_id);
 CREATE TABLE IF NOT EXISTS received(
   id TEXT PRIMARY KEY, ts REAL NOT NULL, from_number TEXT, pages INTEGER,
   path TEXT NOT NULL, sha256 TEXT, source TEXT, meta TEXT NOT NULL DEFAULT '{}',
-  ack INTEGER NOT NULL DEFAULT 0);
+  ack INTEGER NOT NULL DEFAULT 0, dedupe_key TEXT);
 CREATE TABLE IF NOT EXISTS kv(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
@@ -37,6 +37,10 @@ class Database:
         self._con.execute("PRAGMA journal_mode=WAL")
         self._con.execute("PRAGMA foreign_keys=ON")
         self._con.executescript(SCHEMA)
+        cols = [r["name"] for r in self._con.execute("PRAGMA table_info(received)").fetchall()]
+        if "dedupe_key" not in cols:                       # Dateien aus aelteren Staenden
+            self._con.execute("ALTER TABLE received ADD COLUMN dedupe_key TEXT")
+        self._con.execute("CREATE UNIQUE INDEX IF NOT EXISTS received_dedupe ON received(dedupe_key)")
 
     def q(self, sql: str, params: tuple | list = ()) -> list[dict[str, Any]]:
         with self._lock:

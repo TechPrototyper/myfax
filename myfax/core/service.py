@@ -59,6 +59,7 @@ class FaxService:
         self.root = Path(settings.data_dir)
         (self.root / "jobs").mkdir(parents=True, exist_ok=True)
         (self.root / "received").mkdir(parents=True, exist_ok=True)
+        self.inboxes: dict[str, Any] = {}
         self._claim_lock = threading.Lock()
         self._cancel: dict[str, threading.Event] = {}
         self.hooks = hooks or HookRunner(settings.hooks, self.root, on_result=self._hook_result)
@@ -495,22 +496,36 @@ class FaxService:
 
     # -- Empfang ---------------------------------------------------------------------------
 
+    def register_inbox(self, name: str, inbox: Any) -> None:
+        self.inboxes[name] = inbox
+
+    def inbox_status(self) -> list[dict[str, Any]]:
+        return [i.status() for i in self.inboxes.values()]
+
     def add_received(self, pdf: bytes, from_number: str | None = None, source: str = "api",
-                     meta: dict[str, Any] | None = None, ts: float | None = None) -> ReceivedFax:
+                     meta: dict[str, Any] | None = None, ts: float | None = None,
+                     dedupe_key: str | None = None) -> ReceivedFax:
+        """Empfangenes Fax ablegen. Dublettenerkennung: mit ``dedupe_key`` (Adapter: Quelle +
+        Dateiname + Inhalt) sonst nach Inhalt. Zwei inhaltsgleiche Faxe mit verschiedenem
+        Schluessel bleiben getrennte Eintraege."""
         try:
             pages = convert.pdf_pages(pdf)
         except Exception as e:  # noqa: BLE001
             raise Invalid(f"kein lesbares PDF: {e}") from e
         sha = hashlib.sha256(pdf).hexdigest()
-        dup = self.db.one("SELECT id FROM received WHERE sha256=?", (sha,))
+        if dedupe_key:
+            dup = self.db.one("SELECT id FROM received WHERE dedupe_key=?", (dedupe_key,))
+        else:
+            dup = self.db.one("SELECT id FROM received WHERE sha256=? AND dedupe_key IS NULL", (sha,))
         if dup:
             return self.get_received(dup["id"])
         rid = uuid.uuid4().hex[:12]
         path = self.root / "received" / f"{rid}.pdf"
         path.write_bytes(pdf)
         ts = ts or self.clock()
-        self.db.x("INSERT INTO received(id,ts,from_number,pages,path,sha256,source,meta) VALUES(?,?,?,?,?,?,?,?)",
-                  (rid, ts, from_number, pages, str(path), sha, source, json.dumps(meta or {})))
+        self.db.x("INSERT INTO received(id,ts,from_number,pages,path,sha256,source,meta,dedupe_key) "
+                  "VALUES(?,?,?,?,?,?,?,?,?)",
+                  (rid, ts, from_number, pages, str(path), sha, source, json.dumps(meta or {}), dedupe_key))
         self.emit(None, "fax.received", {"id": rid, "from": from_number, "pages": pages})
         return self.get_received(rid)
 

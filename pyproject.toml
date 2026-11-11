@@ -20,6 +20,7 @@ dependencies = [
   "pypdf>=4.2",
   "pillow>=10.3",
   "pypdfium2>=4.30",
+  "smbprotocol>=1.13",
 ]
 
 [project.optional-dependencies]

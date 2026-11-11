@@ -13,6 +13,7 @@ from ..core.config import load_settings
 from ..core.db import Database
 from ..core.service import FaxService
 from ..core.worker import Worker
+from ..receive.runner import InboxManager
 from ..transports import build_transports
 from .app import create_app
 
@@ -36,6 +37,14 @@ profiles:
     address_lines: []
 hooks:
   allow_cmd: false           # Kommando-Hooks fuehren Programme auf dem Server aus
+# Faxeingang der Box per SMB (Box: Heimnetz > USB/Speicher > NAS-Funktion aktivieren; der Benutzer
+# braucht NAS-Zugriff). Standard: Faxe bleiben auf der Box liegen (delete_source: false).
+# receive:
+#   - name: fritz-inbox
+#     transport: fritzbox       # erbt host/user/password
+#     share: "<Boxname>"        # Freigabe heisst wie die Box
+#     folder: FRITZ/faxbox
+#     delete_source: false
 """
 
 
@@ -63,10 +72,13 @@ def run(config: str | None, host: str | None, port: int | None, log_level: str) 
     service = FaxService(settings, db, build_transports(settings))
     worker = Worker(service)
     worker.start()
+    inboxes = InboxManager()
+    inboxes.start(service, settings)
     app = create_app(service, settings)
     try:
         uvicorn.run(app, host=host or settings.host, port=port or settings.port, log_level=log_level)
     finally:
+        inboxes.stop()
         worker.stop()
 
 

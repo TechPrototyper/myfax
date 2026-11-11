@@ -56,6 +56,10 @@ Die Box muss aus dem Container per HTTP erreichbar sein.
 
 ## Wichtige Regeln
 
+* **Faxeingang löscht nichts, was nicht verifiziert kopiert ist.** Standard: Faxe bleiben auf der Box
+  (`delete_source: false`). Mit `true` wird die Quelle erst nach SHA-256-Vergleich der abgelegten
+  Kopie entfernt. Kopien gesendeter Faxe (`Send_…`) werden nie als Eingang importiert und standardmäßig
+  nicht angefasst. Inhaltsgleiche Faxe mit verschiedenem Dateinamen bleiben getrennte Einträge.
 * **Kein automatischer Wiederholungsversuch nach Verbindungsaufbau.** Ein Abbruch mitten in der
   Übertragung kann beim Empfänger ein Teilfax hinterlassen. Standard ist deshalb: Wiederholung nur
   bei `not_connected` (besetzt, keine Antwort, Transport weg). `--retry-on after_connect` ist
@@ -77,7 +81,7 @@ Verbindungsaufbau (Teilfax möglich) · `14` Ausgang unklar · `15` Wartezeit ab
 
 * FRITZ!Box-Transport gegen echte Box prüfen, insbesondere die Abbildung der Box-Statuscodes auf
   Phasen und `--resolution standard`.
-* Empfang: Adapter für den Faxeingang der Box (SMB-Pull aus der Vorgängerlösung) portieren.
+* Faxeingang (`receive/fritz_smb.py`): aus dem bewährten Puller portiert und mit Fake-Box getestet, gegen eine echte Box noch nicht.
 * Transport-Treiber für Anbieter-APIs und Softfax (Asterisk/spandsp).
 * MCP-Server, DEVONthink-Auflösung im Client, Swift-Clients, Installer.
 * Rechte, Lizenz und Herkunft: siehe `NOTICE.md`.

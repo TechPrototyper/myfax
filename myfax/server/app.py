@@ -52,6 +52,8 @@ def create_app(service: FaxService, settings: Settings) -> FastAPI:
             {"name": "cmd_hooks", "ok": True, "detail": "aktiv" if settings.hooks.allow_cmd else "aus"},
         ]
         lines = service.lines()
+        checks += [{"name": f"eingang_{i['name']}", "ok": i["state"] != "error", "detail": i["state"]}
+                   for i in service.inbox_status()]
         checks += [{"name": f"leitung_{ln['name']}", "ok": ln["state"] != "unreachable",
                     "detail": ln["state"]} for ln in lines]
         return {"ok": all(c["ok"] for c in checks), "checks": checks, "lines": lines}
@@ -150,6 +152,10 @@ def create_app(service: FaxService, settings: Settings) -> FastAPI:
     @app.get("/v1/lines", tags=["system"], dependencies=protected)
     def lines():
         return service.lines()
+
+    @app.get("/v1/inboxes", tags=["received"], dependencies=protected)
+    def inboxes():
+        return service.inbox_status()
 
     @app.get("/v1/profiles", tags=["profiles"], dependencies=protected, response_model=list[Profile])
     def profiles():

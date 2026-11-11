@@ -22,6 +22,25 @@ class TransportCfg(BaseModel):
     options: dict[str, Any] = {}
 
 
+class ReceiveCfg(BaseModel):
+    name: str = "fritz-inbox"
+    type: Literal["fritz_smb"] = "fritz_smb"
+    transport: str | None = None      # erbt host/user/password von diesem Transport
+    host: str = ""
+    share: str = ""                   # Freigabe = Name der Box
+    user: str = ""
+    password: str = ""
+    folder: str = "FRITZ/faxbox"
+    interval_s: int = 60
+    stable_cycles: int = 2
+    write_grace_s: int = 45
+    delete_source: bool = False       # Standard: Faxe bleiben auf der Box liegen
+    sent_prefix: str = "Send_"
+    sent_copies: Literal["ignore", "archive"] = "ignore"
+    alert_after_s: int = 3600
+    timezone: str | None = None
+
+
 class HooksCfg(BaseModel):
     allow_cmd: bool = False          # Kommando-Hooks fuehren Programme auf dem Server aus: Standard aus
     allow_url: bool = True
@@ -37,6 +56,7 @@ class Settings(BaseModel):
     transports: list[TransportCfg] = []
     default_transport: str | None = None
     hooks: HooksCfg = HooksCfg()
+    receive: list[ReceiveCfg] = []
     max_upload_mb: int = 50
     warn_pages: int = 8
     warn_bytes: int = 150_000
@@ -78,6 +98,8 @@ def load_settings(path: str | os.PathLike | None = None) -> Settings:
             user=env.get("FRITZ_USER", ""), password=_secret(env.get("FRITZ_PASSWORD", "")))]
     for t in s.transports:
         t.password = _secret(t.password)
+    for r in s.receive:
+        r.password = _secret(r.password)
     if not s.default_transport and s.transports:
         s.default_transport = s.transports[0].name
     return s
