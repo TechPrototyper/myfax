@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Mein Fax</title>
+    <organization>dev.meinfax.local</organization>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <options customize="allow" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <volume-check>
+        <allowed-os-versions><os-version min="26.0"/></allowed-os-versions>
+    </volume-check>
+    <welcome file="welcome.html"/>
+    <conclusion file="conclusion.html"/>
+    <choices-outline>
+        <line choice="app"/>
+        <line choice="status"/>
+    </choices-outline>
+    <choice id="app" title="Mein Fax" description="Senden, Versandprotokoll und Empfangsprotokoll, Kurzbefehle und AppleScript." start_selected="true">
+        <pkg-ref id="dev.meinfax.local.app.pkg"/>
+    </choice>
+    <choice id="status" title="Mein Fax Status" description="Statussymbol in der Menüleiste mit Ampel und Sendeablauf." start_selected="true">
+        <pkg-ref id="dev.meinfax.local.menu.pkg"/>
+    </choice>
+    <pkg-ref id="dev.meinfax.local.app.pkg" version="0.1.0">app.pkg</pkg-ref>
+    <pkg-ref id="dev.meinfax.local.menu.pkg" version="0.1.0">menu.pkg</pkg-ref>
+</installer-gui-script>

@@ -15,3 +15,8 @@ clients/Apple/*.xcodeproj/
 clients/Apple/build/
 clients/Apple/MeinFaxMenu/Info.plist
 spikes/print-pde/build/
+installer/out/
+clients/Apple/build/
+clients/Apple/build-release/
+clients/Apple/*.xcodeproj
+.build/

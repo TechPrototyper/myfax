@@ -80,6 +80,14 @@ Webhook-Secret werden nie gemerkt. Entwicklerhilfe: `MEINFAX_SNAPSHOT_DIR` (nur 
 Ablehnung oder fehlender Rückfrage wird der Auftrag verworfen). AppleScript: `fax status`, `count unread faxes`,
 `prepare fax "040…" subject … reference … document …`, `send fax "040…" document … ` (Dialog, Standardknopf „Abbrechen“).
 
+## Installer (macOS)
+
+`installer/build-pkg.sh` baut `installer/out/MeinFax-<Version>.pkg` (beide Apps, universal, Release). Das Bauen braucht kein
+`sudo`. Ohne Zertifikate ist das Paket **nicht signiert und nicht notarisiert** (macOS fragt beim Öffnen nach). Mit
+Developer-ID-Zertifikaten: `APP_SIGN="Developer ID Application: …" PKG_SIGN="Developer ID Installer: …" installer/build-pkg.sh`;
+Notarisierung danach mit `xcrun notarytool`. Die Installation selbst ist nicht ausgeführt worden. Der Faxserver ist nicht
+Teil des Pakets (Container, siehe oben).
+
 ## MCP-Server (`fax-mcp`)
 
 `pip install -e ".[mcp]"`, dann in der MCP-Konfiguration des Assistenten `fax-mcp` (stdio) eintragen; der Server-Kontext
@@ -130,5 +138,5 @@ Verbindungsaufbau (Teilfax möglich) · `14` Ausgang unklar · `15` Wartezeit ab
   Phasen und `--resolution standard`.
 * Faxeingang (`receive/fritz_smb.py`): aus dem bewährten Puller portiert und mit Fake-Box getestet, gegen eine echte Box noch nicht.
 * Transport-Treiber für Anbieter-APIs und Softfax (Asterisk/spandsp).
-* DEVONthink-Auflösung im Client, Druckpfad (PDF-Dienst-Verknüpfung ist angelegt), Installer, iOS/iPadOS. Kurzbefehle und AppleScript sind gebaut; „Fax senden“ mit Rückfrage ist nur kompiliert, nicht im Kurzbefehle-Ablauf ausgeführt. Hauptapp (Senden, Versand- und Empfangsprotokoll) und MCP-Server sind gegen den Mock-Server geprüft, nicht gegen eine echte Box.
+* DEVONthink-Auflösung im Client, Druckpfad (PDF-Dienst-Verknüpfung ist angelegt), Installer signieren/notarisieren, iOS/iPadOS. Kurzbefehle und AppleScript sind gebaut; „Fax senden“ mit Rückfrage (Kurzbefehl und AppleScript) ist nur kompiliert, der Dialog nicht durchgespielt. Hauptapp (Senden, Versand- und Empfangsprotokoll) und MCP-Server sind gegen den Mock-Server geprüft, nicht gegen eine echte Box.
 * Rechte, Lizenz und Herkunft: siehe `NOTICE.md`.
