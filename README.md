@@ -47,7 +47,7 @@ Die Box muss aus dem Container per HTTP erreichbar sein.
 
 `clients/MeinFaxKit` ist das gemeinsame Swift-Paket (API-Client, Modelle, Server-Kontexte mit
 Schlüsselbund, Ereignisstrom, Ampellogik für das Menüleisten-Symbol). `cd clients/MeinFaxKit && swift test`
-(27 Tests, davon 4 Integrationstests gegen einen laufenden Server mit
+(Kit- und UI-Tests; 4 Integrationstests laufen gegen einen Server mit
 `MYFAX_TEST_SERVER`/`MYFAX_TEST_TOKEN`). Die Fixtures unter `Tests/.../Fixtures` stammen aus dem echten
 Server. Der Schlüsselbund-Speicher ist nicht automatisiert getestet.
 
@@ -66,6 +66,14 @@ Einstellungen (Server-Kontext im Schlüsselbund, Autostart). `MEINFAX_SERVER`/`M
 den Kontext (Entwicklung). `MEINFAX_PREVIEW_DIR=/pfad` rendert alle Zustände als PNG ohne Server.
 Die Bundle-ID `dev.meinfax.local.*` ist **vorläufig** (Namensraum folgt mit dem Organisations-Account).
 Signiert wird lokal ad hoc. Der Empfang erscheint erst nach Ende der Übertragung (die Box meldet ihn nicht früher).
+
+### Hauptapp „Mein Fax“
+
+Zweite Zielscheibe in `clients/Apple` (`xcodebuild … -scheme MeinFax`): Senden (Dateien ziehen, Empfänger,
+Deckblatt, Zeitpunkt, Reiter mit „Diese Einstellung merken“), Versandprotokoll mit Verlauf und Beleg,
+Empfangsprotokoll mit PDF-Vorschau. `meinfax://new?to=…&title=…&ref=…` füllt die Maske nur vor und sendet nie.
+Geöffnete Dateien (Dock, „Öffnen mit“, PDF-Dienst) landen im Sendeformular. Aktenzeichen, Betreff, z. Hd. und
+Webhook-Secret werden nie gemerkt. Entwicklerhilfe: `MEINFAX_SNAPSHOT_DIR` (nur mit entsperrter Sitzung nutzbar).
 
 ## Bausteine
 
@@ -107,5 +115,5 @@ Verbindungsaufbau (Teilfax möglich) · `14` Ausgang unklar · `15` Wartezeit ab
   Phasen und `--resolution standard`.
 * Faxeingang (`receive/fritz_smb.py`): aus dem bewährten Puller portiert und mit Fake-Box getestet, gegen eine echte Box noch nicht.
 * Transport-Treiber für Anbieter-APIs und Softfax (Asterisk/spandsp).
-* MCP-Server, DEVONthink-Auflösung im Client, Menüleisten-App, „Mein Fax“-App, Druckpfad, App Intents, AppleScript, Installer.
+* MCP-Server, DEVONthink-Auflösung im Client, Druckpfad (PDF-Dienst-Verknüpfung ist angelegt), App Intents, AppleScript, Installer. Sende- und Protokollansichten der Hauptapp sind gebaut; Versandablauf live gegen den Mock-Server geprüft, die beiden Protokollansichten nur kompiliert.
 * Rechte, Lizenz und Herkunft: siehe `NOTICE.md`.

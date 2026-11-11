@@ -2,6 +2,7 @@ import AppKit
 import MeinFaxKit
 import Testing
 @testable import Mein_Fax_Status
+import MeinFaxUI
 
 @MainActor
 struct StatusModelTests {

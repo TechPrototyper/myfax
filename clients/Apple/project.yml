@@ -24,6 +24,8 @@ targets:
     sources: [MeinFaxMenu]
     dependencies:
       - package: MeinFaxKit
+      - package: MeinFaxKit
+        product: MeinFaxUI
     settings:
       base:
         PRODUCT_NAME: "Mein Fax Status"
@@ -39,6 +41,47 @@ targets:
         LSUIElement: true
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true                      # http zu localhost/LAN; entfernte Server per https
+  MeinFax:
+    type: application
+    platform: macOS
+    sources: [MeinFax]
+    dependencies:
+      - package: MeinFaxKit
+      - package: MeinFaxKit
+        product: MeinFaxUI
+    settings:
+      base:
+        PRODUCT_NAME: "Mein Fax"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.meinfax.local.app
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Mein Fax"
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.business"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Mein Fax verbindet sich mit Ihrem Faxserver im lokalen Netzwerk."
+    info:
+      path: MeinFax/Info.plist
+      properties:
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        CFBundleURLTypes:
+          - CFBundleURLName: Mein Fax
+            CFBundleURLSchemes: [meinfax]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: PDF-Dokument
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.adobe.pdf]
+          - CFBundleTypeName: Bild
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.image]
+          - CFBundleTypeName: Text
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.plain-text, public.rtf]
+          - CFBundleTypeName: Office-Dokument
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [org.openxmlformats.wordprocessingml.document, com.microsoft.word.doc, org.openxmlformats.spreadsheetml.sheet]
   MeinFaxMenuTests:
     type: bundle.unit-test
     platform: macOS
@@ -53,6 +96,10 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Mein Fax Status.app/Contents/MacOS/Mein Fax Status"
         BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
+  MeinFax:
+    build:
+      targets:
+        MeinFax: all
   MeinFaxMenu:
     build:
       targets:

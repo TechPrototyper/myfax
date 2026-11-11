@@ -5,38 +5,38 @@ import Observation
 /// Zustand der Menüleisten-App: pollt den Server (Gesundheit, Leitungen, Eingang, letzte Aufträge)
 /// und folgt dem Ereignisstrom für Sende- und Empfangslampe.
 @MainActor @Observable
-final class StatusModel {
-    var context: ServerContext?
-    var health: Health?
-    var lines: [Line] = []
-    var inboxes: [InboxStatus] = []
-    var recent: [Job] = []
-    var unread = 0
-    var activity = ActivityState()
-    var hasPolled = false
-    var errorText: String?
-    var blinkOn = false
-    var now = Date()
+public final class StatusModel {
+    public var context: ServerContext?
+    public var health: Health?
+    public var lines: [Line] = []
+    public var inboxes: [InboxStatus] = []
+    public var recent: [Job] = []
+    public var unread = 0
+    public var activity = ActivityState()
+    public var hasPolled = false
+    public var errorText: String?
+    public var blinkOn = false
+    public var now = Date()
 
     @ObservationIgnored private let store: ContextStore
     @ObservationIgnored private let session: URLSession
-    @ObservationIgnored private var client: FaxClient?
+    @ObservationIgnored public private(set) var client: FaxClient?
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
 
-    init(store: ContextStore = KeychainContextStore(), session: URLSession = .shared) {
+    public init(store: ContextStore = KeychainContextStore(), session: URLSession = .shared) {
         self.store = store
         self.session = session
     }
 
     // MARK: Abgeleitete Anzeige
 
-    var light: ConnectivityLight {
+    public var light: ConnectivityLight {
         guard context != nil else { return .red }
         if !hasPolled { return .yellow }                       // Verbindung wird aufgebaut
         return ConnectivityLight.from(health: health, lines: lines, inboxes: inboxes)
     }
 
-    var title: String {
+    public var title: String {
         switch light {
         case .green: "Verbunden"
         case .yellow: hasPolled ? "Leitung belegt" : "Verbindung wird aufgebaut"
@@ -44,7 +44,7 @@ final class StatusModel {
         }
     }
 
-    var detail: String? {
+    public var detail: String? {
         if context == nil { return "Kein Server eingerichtet. Öffnen Sie die Einstellungen." }
         if health == nil && hasPolled { return errorText ?? "Der Server antwortet nicht." }
         if let l = lines.first(where: { $0.state == "unreachable" }) { return "Leitung „\(l.name)“ nicht erreichbar." }
@@ -52,19 +52,19 @@ final class StatusModel {
         return nil
     }
 
-    var sendingLamp: Bool { activity.sending != nil }
-    var receivingLamp: Bool { activity.receivingLamp(now: now) }
-    var serverLabel: String { context.map { $0.server.host() ?? $0.server.absoluteString } ?? "–" }
+    public var sendingLamp: Bool { activity.sending != nil }
+    public var receivingLamp: Bool { activity.receivingLamp(now: now) }
+    public var serverLabel: String { context.map { $0.server.host() ?? $0.server.absoluteString } ?? "–" }
 
     // MARK: Lebenszyklus
 
     /// Kontext laden und Client bauen, ohne Schleifen zu starten (Tests rufen refresh()/consumeStream() selbst).
-    func prepare() {
+    public func prepare() {
         loadContext()
         client = context.map { FaxClient(context: $0, session: session) }
     }
 
-    func start() {
+    public func start() {
         stop()
         prepare()
         guard client != nil else { return }
@@ -75,7 +75,7 @@ final class StatusModel {
         ]
     }
 
-    func stop() {
+    public func stop() {
         tasks.forEach { $0.cancel() }
         tasks = []
     }
@@ -89,7 +89,7 @@ final class StatusModel {
         context = (try? store.current()) ?? nil
     }
 
-    func apply(_ newContext: ServerContext) throws {
+    public func apply(_ newContext: ServerContext) throws {
         try store.save(newContext)
         try store.setCurrent(name: newContext.name)
         hasPolled = false; health = nil; lines = []; inboxes = []; recent = []; errorText = nil
@@ -106,7 +106,7 @@ final class StatusModel {
         }
     }
 
-    func refresh() async {
+    public func refresh() async {
         guard let client else { return }
         do {
             async let h = client.health()
@@ -137,7 +137,7 @@ final class StatusModel {
     }
 
     /// Ein Durchlauf des Ereignisstroms bis zu seinem Ende (nach Fehler oder Serverabbruch).
-    func consumeStream() async {
+    public func consumeStream() async {
         guard let client else { return }
         let since = activity.lastEventID > 0 ? activity.lastEventID : nil
         do {
@@ -160,11 +160,11 @@ final class StatusModel {
 // MARK: - Vorschau-Szenarien (für Screenshots ohne Server)
 
 extension StatusModel {
-    enum Scenario: String, CaseIterable {
+    public enum Scenario: String, CaseIterable {
         case idle, connecting, negotiating, transmitting, received, serverDown, lineBusy, noServer
     }
 
-    static func preview(_ s: Scenario) -> StatusModel {
+    public static func preview(_ s: Scenario) -> StatusModel {
         let m = StatusModel(store: InMemoryContextStore())
         if s != .noServer { m.context = ServerContext(name: "local", server: URL(string: "http://127.0.0.1:8765")!) }
         m.hasPolled = s != .connecting

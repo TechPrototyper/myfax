@@ -1,5 +1,6 @@
 import AppKit
 import MeinFaxKit
+import MeinFaxUI
 import SwiftUI
 
 @main

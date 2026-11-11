@@ -14,3 +14,4 @@ legacy_import/
 clients/Apple/*.xcodeproj/
 clients/Apple/build/
 clients/Apple/MeinFaxMenu/Info.plist
+spikes/print-pde/build/
