@@ -1,0 +1,14 @@
+[
+  {
+    "name": "mock",
+    "type": "mock",
+    "state": "idle",
+    "detail": {
+      "mock": true
+    },
+    "running_job": null,
+    "queued": 0,
+    "supports_abort": true,
+    "default": true
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "name": "datenverzeichnis_schreibbar",
+      "ok": true
+    },
+    {
+      "name": "token_gesetzt",
+      "ok": true
+    },
+    {
+      "name": "transport_konfiguriert",
+      "ok": true
+    },
+    {
+      "name": "standardprofil_hat_absendernummer",
+      "ok": true
+    },
+    {
+      "name": "cmd_hooks",
+      "ok": true,
+      "detail": "aus"
+    },
+    {
+      "name": "leitung_mock",
+      "ok": true,
+      "detail": "idle"
+    }
+  ],
+  "lines": [
+    {
+      "name": "mock",
+      "type": "mock",
+      "state": "idle",
+      "detail": {
+        "mock": true
+      },
+      "running_job": null,
+      "queued": 0,
+      "supports_abort": true,
+      "default": true
+    }
+  ]
+}

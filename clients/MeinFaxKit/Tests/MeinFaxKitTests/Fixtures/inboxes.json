@@ -1,0 +1,17 @@
+[
+  {
+    "name": "fritz-inbox",
+    "type": "fritz_smb",
+    "state": "ok",
+    "last_ok": 1800000000.0,
+    "last_error": null,
+    "stats": {
+      "imported": 1,
+      "deleted": 0,
+      "skipped_sent": 2,
+      "errors": 0
+    },
+    "delete_source": false,
+    "sent_copies": "ignore"
+  }
+]

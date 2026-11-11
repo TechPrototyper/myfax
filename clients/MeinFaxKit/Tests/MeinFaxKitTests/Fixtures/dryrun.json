@@ -1,0 +1,12 @@
+{
+  "state": "dry_run",
+  "to": "040987654",
+  "from_number": "040123456",
+  "transport": "mock",
+  "pages": 2,
+  "cover_added": true,
+  "pdf_bytes": 2165,
+  "fax_bytes_estimate": 2165,
+  "would_send_at": 1794417572.8843992,
+  "warnings": []
+}

@@ -1,0 +1,286 @@
+[
+  {
+    "id": "3e6aaee10f4b",
+    "created": 1794417572.8785238,
+    "updated": 1794417572.8785238,
+    "state": "held",
+    "phase": null,
+    "to": "040555666",
+    "title": "Fixture gehalten",
+    "profile": "default",
+    "transport": "mock",
+    "attempt": 0,
+    "pages": 2,
+    "priority": 0,
+    "send_at": null,
+    "not_after": null,
+    "next_try": null,
+    "failure_kind": null,
+    "error": null,
+    "result": null,
+    "spec": {
+      "to": "040555666",
+      "alt_numbers": [],
+      "profile": "default",
+      "from_number": null,
+      "from_name": null,
+      "transport": null,
+      "title": "Fixture gehalten",
+      "text": null,
+      "resolution": null,
+      "cover": {
+        "mode": "auto",
+        "subject": "",
+        "attn": "",
+        "ref": "",
+        "note": "",
+        "to_name": "",
+        "confidential": true
+      },
+      "schedule": {
+        "send_at": null,
+        "not_after": null,
+        "window": null
+      },
+      "retry": {
+        "max": 0,
+        "interval_s": 1200,
+        "on": [
+          "not_connected"
+        ]
+      },
+      "notify": [],
+      "tags": {},
+      "meta": {},
+      "report": "first-page",
+      "priority": 0,
+      "hold": true,
+      "dry_run": false,
+      "idempotency_key": null
+    }
+  },
+  {
+    "id": "f1f6ed8b173f",
+    "created": 1794417572.84862,
+    "updated": 1794417572.862709,
+    "state": "failed",
+    "phase": "finished",
+    "to": "040333444",
+    "title": "Fixture Abbruch",
+    "profile": "default",
+    "transport": "mock",
+    "attempt": 1,
+    "pages": 2,
+    "priority": 0,
+    "send_at": null,
+    "not_after": null,
+    "next_try": null,
+    "failure_kind": "after_connect",
+    "error": "Protokollfehler Schicht 1",
+    "result": {
+      "ok": false,
+      "target": "040333444",
+      "attempt": 1,
+      "duration_s": 0.0,
+      "pages": 2,
+      "wire_bytes": 2206,
+      "reason_code": 13057,
+      "reason_text": "Protokollfehler Schicht 1",
+      "sha256_sent": "bfef27891aff68298d474dc732a390969af55593ca6a407932b70a43b99908fe"
+    },
+    "spec": {
+      "to": "040333444",
+      "alt_numbers": [],
+      "profile": "default",
+      "from_number": null,
+      "from_name": null,
+      "transport": null,
+      "title": "Fixture Abbruch",
+      "text": null,
+      "resolution": null,
+      "cover": {
+        "mode": "auto",
+        "subject": "",
+        "attn": "",
+        "ref": "",
+        "note": "",
+        "to_name": "",
+        "confidential": true
+      },
+      "schedule": {
+        "send_at": null,
+        "not_after": null,
+        "window": null
+      },
+      "retry": {
+        "max": 0,
+        "interval_s": 1200,
+        "on": [
+          "not_connected"
+        ]
+      },
+      "notify": [],
+      "tags": {},
+      "meta": {},
+      "report": "first-page",
+      "priority": 0,
+      "hold": false,
+      "dry_run": false,
+      "idempotency_key": null
+    }
+  },
+  {
+    "id": "c9e9250d4283",
+    "created": 1794417572.8177722,
+    "updated": 1794417572.841967,
+    "state": "failed",
+    "phase": "finished",
+    "to": "040111222",
+    "title": "Fixture besetzt",
+    "profile": "default",
+    "transport": "mock",
+    "attempt": 1,
+    "pages": 2,
+    "priority": 0,
+    "send_at": null,
+    "not_after": null,
+    "next_try": null,
+    "failure_kind": "not_connected",
+    "error": "Besetzt",
+    "result": {
+      "ok": false,
+      "target": "040111222",
+      "attempt": 1,
+      "duration_s": 0.0,
+      "pages": 2,
+      "wire_bytes": 2205,
+      "reason_code": 13457,
+      "reason_text": "Besetzt",
+      "sha256_sent": "d8040a63bd47275a8bcd34b6fd4557b647d8c037150f12623926b8b169dcaa5c"
+    },
+    "spec": {
+      "to": "040111222",
+      "alt_numbers": [],
+      "profile": "default",
+      "from_number": null,
+      "from_name": null,
+      "transport": null,
+      "title": "Fixture besetzt",
+      "text": null,
+      "resolution": null,
+      "cover": {
+        "mode": "auto",
+        "subject": "",
+        "attn": "",
+        "ref": "",
+        "note": "",
+        "to_name": "",
+        "confidential": true
+      },
+      "schedule": {
+        "send_at": null,
+        "not_after": null,
+        "window": null
+      },
+      "retry": {
+        "max": 0,
+        "interval_s": 1200,
+        "on": [
+          "not_connected"
+        ]
+      },
+      "notify": [],
+      "tags": {},
+      "meta": {},
+      "report": "first-page",
+      "priority": 0,
+      "hold": false,
+      "dry_run": false,
+      "idempotency_key": null
+    }
+  },
+  {
+    "id": "3b8e54691cc5",
+    "created": 1794417572.5244129,
+    "updated": 1794417572.793002,
+    "state": "ok",
+    "phase": "finished",
+    "to": "040987654",
+    "title": "Fixture OK",
+    "profile": "default",
+    "transport": "mock",
+    "attempt": 1,
+    "pages": 2,
+    "priority": 0,
+    "send_at": null,
+    "not_after": null,
+    "next_try": null,
+    "failure_kind": null,
+    "error": null,
+    "result": {
+      "ok": true,
+      "target": "040987654",
+      "attempt": 1,
+      "duration_s": 0.0,
+      "pages": 2,
+      "wire_bytes": 2202,
+      "reason_code": null,
+      "reason_text": "OK",
+      "sha256_sent": "50018a9ba4aa540fe5e2e8198c04634c416b43f8702eb7f50b5994716fc14c13"
+    },
+    "spec": {
+      "to": "040987654",
+      "alt_numbers": [],
+      "profile": "default",
+      "from_number": null,
+      "from_name": null,
+      "transport": null,
+      "title": "Fixture OK",
+      "text": null,
+      "resolution": null,
+      "cover": {
+        "mode": "auto",
+        "subject": "",
+        "attn": "",
+        "ref": "",
+        "note": "",
+        "to_name": "",
+        "confidential": true
+      },
+      "schedule": {
+        "send_at": null,
+        "not_after": null,
+        "window": null
+      },
+      "retry": {
+        "max": 0,
+        "interval_s": 1200,
+        "on": [
+          "not_connected"
+        ]
+      },
+      "notify": [
+        {
+          "type": "url",
+          "target": "http://x.invalid/h",
+          "secret": "***",
+          "on": [
+            "ok",
+            "failed",
+            "expired",
+            "unknown"
+          ]
+        }
+      ],
+      "tags": {
+        "akte": "demo"
+      },
+      "meta": {},
+      "report": "first-page",
+      "priority": 0,
+      "hold": false,
+      "dry_run": false,
+      "idempotency_key": null
+    }
+  }
+]

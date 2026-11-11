@@ -1,0 +1,60 @@
+{
+  "id": "3e6aaee10f4b",
+  "created": 1794417572.8785238,
+  "updated": 1794417572.8785238,
+  "state": "held",
+  "phase": null,
+  "to": "040555666",
+  "title": "Fixture gehalten",
+  "profile": "default",
+  "transport": "mock",
+  "attempt": 0,
+  "pages": 2,
+  "priority": 0,
+  "send_at": null,
+  "not_after": null,
+  "next_try": null,
+  "failure_kind": null,
+  "error": null,
+  "result": null,
+  "spec": {
+    "to": "040555666",
+    "alt_numbers": [],
+    "profile": "default",
+    "from_number": null,
+    "from_name": null,
+    "transport": null,
+    "title": "Fixture gehalten",
+    "text": null,
+    "resolution": null,
+    "cover": {
+      "mode": "auto",
+      "subject": "",
+      "attn": "",
+      "ref": "",
+      "note": "",
+      "to_name": "",
+      "confidential": true
+    },
+    "schedule": {
+      "send_at": null,
+      "not_after": null,
+      "window": null
+    },
+    "retry": {
+      "max": 0,
+      "interval_s": 1200,
+      "on": [
+        "not_connected"
+      ]
+    },
+    "notify": [],
+    "tags": {},
+    "meta": {},
+    "report": "first-page",
+    "priority": 0,
+    "hold": true,
+    "dry_run": false,
+    "idempotency_key": null
+  }
+}

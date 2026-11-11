@@ -1,0 +1,70 @@
+{
+  "id": "c9e9250d4283",
+  "created": 1794417572.8177722,
+  "updated": 1794417572.841967,
+  "state": "failed",
+  "phase": "finished",
+  "to": "040111222",
+  "title": "Fixture besetzt",
+  "profile": "default",
+  "transport": "mock",
+  "attempt": 1,
+  "pages": 2,
+  "priority": 0,
+  "send_at": null,
+  "not_after": null,
+  "next_try": null,
+  "failure_kind": "not_connected",
+  "error": "Besetzt",
+  "result": {
+    "ok": false,
+    "target": "040111222",
+    "attempt": 1,
+    "duration_s": 0.0,
+    "pages": 2,
+    "wire_bytes": 2205,
+    "reason_code": 13457,
+    "reason_text": "Besetzt",
+    "sha256_sent": "d8040a63bd47275a8bcd34b6fd4557b647d8c037150f12623926b8b169dcaa5c"
+  },
+  "spec": {
+    "to": "040111222",
+    "alt_numbers": [],
+    "profile": "default",
+    "from_number": null,
+    "from_name": null,
+    "transport": null,
+    "title": "Fixture besetzt",
+    "text": null,
+    "resolution": null,
+    "cover": {
+      "mode": "auto",
+      "subject": "",
+      "attn": "",
+      "ref": "",
+      "note": "",
+      "to_name": "",
+      "confidential": true
+    },
+    "schedule": {
+      "send_at": null,
+      "not_after": null,
+      "window": null
+    },
+    "retry": {
+      "max": 0,
+      "interval_s": 1200,
+      "on": [
+        "not_connected"
+      ]
+    },
+    "notify": [],
+    "tags": {},
+    "meta": {},
+    "report": "first-page",
+    "priority": 0,
+    "hold": false,
+    "dry_run": false,
+    "idempotency_key": null
+  }
+}

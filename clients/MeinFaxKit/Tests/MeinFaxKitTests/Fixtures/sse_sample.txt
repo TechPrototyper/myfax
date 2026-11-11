@@ -1,0 +1,40 @@
+id: 1
+event: job.submitted
+data: {"id": 1, "ts": 1794417572.530622, "job_id": "3b8e54691cc5", "kind": "job.submitted", "data": {"state": "queued", "to": "040987654", "pages": 2, "warnings": []}}
+
+id: 2
+event: job.started
+data: {"id": 2, "ts": 1794417572.540659, "job_id": "3b8e54691cc5", "kind": "job.started", "data": {"attempt": 1, "to": "040987654", "transport": "mock"}}
+
+id: 3
+event: job.phase
+data: {"id": 3, "ts": 1794417572.5410602, "job_id": "3b8e54691cc5", "kind": "job.phase", "data": {"phase": "waiting_line", "status_text": "warte auf Leitung", "progress": 0}}
+
+id: 4
+event: job.phase
+data: {"id": 4, "ts": 1794417572.541288, "job_id": "3b8e54691cc5", "kind": "job.phase", "data": {"phase": "connecting", "status_text": "waehle", "progress": 0}}
+
+id: 5
+event: job.phase
+data: {"id": 5, "ts": 1794417572.541526, "job_id": "3b8e54691cc5", "kind": "job.phase", "data": {"phase": "negotiating", "status_text": "Abstimmung", "progress": 0}}
+
+id: 6
+event: job.phase
+data: {"id": 6, "ts": 1794417572.541722, "job_id": "3b8e54691cc5", "kind": "job.phase", "data": {"phase": "transmitting", "status_text": "uebertrage", "progress": 25}}
+
+id: 7
+event: job.phase
+data: {"id": 7, "ts": 1794417572.541904, "job_id": "3b8e54691cc5", "kind": "job.phase", "data": {"phase": "transmitting", "status_text": "uebertrage", "progress": 50}}
+
+id: 8
+event: job.phase
+data: {"id": 8, "ts": 1794417572.5420742, "job_id": "3b8e54691cc5", "kind": "job.phase", "data": {"phase": "transmitting", "status_text": "uebertrage", "progress": 75}}
+
+id: 9
+event: job.phase
+data: {"id": 9, "ts": 1794417572.54224, "job_id": "3b8e54691cc5", "kind": "job.phase", "data": {"phase": "transmitting", "status_text": "uebertrage", "progress": 100}}
+
+id: 10
+event: job.finished
+data: {"id": 10, "ts": 1794417572.7931461, "job_id": "3b8e54691cc5", "kind": "job.finished", "data": {"state": "ok", "failure_kind": null, "error": null}}
+

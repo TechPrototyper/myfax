@@ -1,0 +1,70 @@
+{
+  "id": "f1f6ed8b173f",
+  "created": 1794417572.84862,
+  "updated": 1794417572.862709,
+  "state": "failed",
+  "phase": "finished",
+  "to": "040333444",
+  "title": "Fixture Abbruch",
+  "profile": "default",
+  "transport": "mock",
+  "attempt": 1,
+  "pages": 2,
+  "priority": 0,
+  "send_at": null,
+  "not_after": null,
+  "next_try": null,
+  "failure_kind": "after_connect",
+  "error": "Protokollfehler Schicht 1",
+  "result": {
+    "ok": false,
+    "target": "040333444",
+    "attempt": 1,
+    "duration_s": 0.0,
+    "pages": 2,
+    "wire_bytes": 2206,
+    "reason_code": 13057,
+    "reason_text": "Protokollfehler Schicht 1",
+    "sha256_sent": "bfef27891aff68298d474dc732a390969af55593ca6a407932b70a43b99908fe"
+  },
+  "spec": {
+    "to": "040333444",
+    "alt_numbers": [],
+    "profile": "default",
+    "from_number": null,
+    "from_name": null,
+    "transport": null,
+    "title": "Fixture Abbruch",
+    "text": null,
+    "resolution": null,
+    "cover": {
+      "mode": "auto",
+      "subject": "",
+      "attn": "",
+      "ref": "",
+      "note": "",
+      "to_name": "",
+      "confidential": true
+    },
+    "schedule": {
+      "send_at": null,
+      "not_after": null,
+      "window": null
+    },
+    "retry": {
+      "max": 0,
+      "interval_s": 1200,
+      "on": [
+        "not_connected"
+      ]
+    },
+    "notify": [],
+    "tags": {},
+    "meta": {},
+    "report": "first-page",
+    "priority": 0,
+    "hold": false,
+    "dry_run": false,
+    "idempotency_key": null
+  }
+}

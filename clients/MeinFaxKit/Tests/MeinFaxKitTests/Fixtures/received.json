@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ae7a10b58b49",
+    "ts": 1794417572.8896399,
+    "from_number": "040777888",
+    "pages": 1,
+    "source": "fritz-inbox",
+    "sha256": "44b523aed98b41fcee55180e1261daf1027d48bc8b8f14ba1449e9ba706f5ab7",
+    "ack": false,
+    "meta": {
+      "original_name": "x.pdf"
+    }
+  }
+]

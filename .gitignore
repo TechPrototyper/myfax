@@ -8,3 +8,6 @@ myfax-data/
 # Importierte Vorgaengerloesung (enthaelt interne Infrastrukturangaben), nur lokal
 legacy_import/
 .DS_Store
+.build/
+.swiftpm/
+*.xcuserstate

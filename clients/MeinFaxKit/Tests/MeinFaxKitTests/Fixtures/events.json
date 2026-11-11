@@ -1,0 +1,282 @@
+[
+  {
+    "id": 1,
+    "ts": 1794417572.530622,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.submitted",
+    "data": {
+      "state": "queued",
+      "to": "040987654",
+      "pages": 2,
+      "warnings": []
+    }
+  },
+  {
+    "id": 2,
+    "ts": 1794417572.540659,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.started",
+    "data": {
+      "attempt": 1,
+      "to": "040987654",
+      "transport": "mock"
+    }
+  },
+  {
+    "id": 3,
+    "ts": 1794417572.5410602,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.phase",
+    "data": {
+      "phase": "waiting_line",
+      "status_text": "warte auf Leitung",
+      "progress": 0
+    }
+  },
+  {
+    "id": 4,
+    "ts": 1794417572.541288,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.phase",
+    "data": {
+      "phase": "connecting",
+      "status_text": "waehle",
+      "progress": 0
+    }
+  },
+  {
+    "id": 5,
+    "ts": 1794417572.541526,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.phase",
+    "data": {
+      "phase": "negotiating",
+      "status_text": "Abstimmung",
+      "progress": 0
+    }
+  },
+  {
+    "id": 6,
+    "ts": 1794417572.541722,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.phase",
+    "data": {
+      "phase": "transmitting",
+      "status_text": "uebertrage",
+      "progress": 25
+    }
+  },
+  {
+    "id": 7,
+    "ts": 1794417572.541904,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.phase",
+    "data": {
+      "phase": "transmitting",
+      "status_text": "uebertrage",
+      "progress": 50
+    }
+  },
+  {
+    "id": 8,
+    "ts": 1794417572.5420742,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.phase",
+    "data": {
+      "phase": "transmitting",
+      "status_text": "uebertrage",
+      "progress": 75
+    }
+  },
+  {
+    "id": 9,
+    "ts": 1794417572.54224,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.phase",
+    "data": {
+      "phase": "transmitting",
+      "status_text": "uebertrage",
+      "progress": 100
+    }
+  },
+  {
+    "id": 10,
+    "ts": 1794417572.7931461,
+    "job_id": "3b8e54691cc5",
+    "kind": "job.finished",
+    "data": {
+      "state": "ok",
+      "failure_kind": null,
+      "error": null
+    }
+  },
+  {
+    "id": 11,
+    "ts": 1794417572.820052,
+    "job_id": null,
+    "kind": "hook.result",
+    "data": {
+      "type": "url",
+      "event": "ok",
+      "ok": false,
+      "message": "ConnectionError: HTTPConnectionPool(host='x.invalid', port=80): Max retries exceeded with url: /h (Caused by NameResolutionError(\"HTTPConnection(host='x.invalid', port=80): Failed to resolve 'x.invalid' ([Errno 8] nodename nor servname provided, or not known)\"))"
+    }
+  },
+  {
+    "id": 12,
+    "ts": 1794417572.8217542,
+    "job_id": "c9e9250d4283",
+    "kind": "job.submitted",
+    "data": {
+      "state": "queued",
+      "to": "040111222",
+      "pages": 2,
+      "warnings": []
+    }
+  },
+  {
+    "id": 13,
+    "ts": 1794417572.8328478,
+    "job_id": "c9e9250d4283",
+    "kind": "job.started",
+    "data": {
+      "attempt": 1,
+      "to": "040111222",
+      "transport": "mock"
+    }
+  },
+  {
+    "id": 14,
+    "ts": 1794417572.833206,
+    "job_id": "c9e9250d4283",
+    "kind": "job.phase",
+    "data": {
+      "phase": "waiting_line",
+      "status_text": "warte auf Leitung",
+      "progress": 0
+    }
+  },
+  {
+    "id": 15,
+    "ts": 1794417572.833367,
+    "job_id": "c9e9250d4283",
+    "kind": "job.phase",
+    "data": {
+      "phase": "connecting",
+      "status_text": "waehle",
+      "progress": 0
+    }
+  },
+  {
+    "id": 16,
+    "ts": 1794417572.8421602,
+    "job_id": "c9e9250d4283",
+    "kind": "job.finished",
+    "data": {
+      "state": "failed",
+      "failure_kind": "not_connected",
+      "error": "Besetzt"
+    }
+  },
+  {
+    "id": 17,
+    "ts": 1794417572.852127,
+    "job_id": "f1f6ed8b173f",
+    "kind": "job.submitted",
+    "data": {
+      "state": "queued",
+      "to": "040333444",
+      "pages": 2,
+      "warnings": []
+    }
+  },
+  {
+    "id": 18,
+    "ts": 1794417572.852984,
+    "job_id": "f1f6ed8b173f",
+    "kind": "job.started",
+    "data": {
+      "attempt": 1,
+      "to": "040333444",
+      "transport": "mock"
+    }
+  },
+  {
+    "id": 19,
+    "ts": 1794417572.853408,
+    "job_id": "f1f6ed8b173f",
+    "kind": "job.phase",
+    "data": {
+      "phase": "waiting_line",
+      "status_text": "warte auf Leitung",
+      "progress": 0
+    }
+  },
+  {
+    "id": 20,
+    "ts": 1794417572.853858,
+    "job_id": "f1f6ed8b173f",
+    "kind": "job.phase",
+    "data": {
+      "phase": "connecting",
+      "status_text": "waehle",
+      "progress": 0
+    }
+  },
+  {
+    "id": 21,
+    "ts": 1794417572.8540611,
+    "job_id": "f1f6ed8b173f",
+    "kind": "job.phase",
+    "data": {
+      "phase": "negotiating",
+      "status_text": "Abstimmung",
+      "progress": 0
+    }
+  },
+  {
+    "id": 22,
+    "ts": 1794417572.854358,
+    "job_id": "f1f6ed8b173f",
+    "kind": "job.phase",
+    "data": {
+      "phase": "transmitting",
+      "status_text": "uebertrage",
+      "progress": 40
+    }
+  },
+  {
+    "id": 23,
+    "ts": 1794417572.8628778,
+    "job_id": "f1f6ed8b173f",
+    "kind": "job.finished",
+    "data": {
+      "state": "failed",
+      "failure_kind": "after_connect",
+      "error": "Protokollfehler Schicht 1"
+    }
+  },
+  {
+    "id": 24,
+    "ts": 1794417572.882581,
+    "job_id": "3e6aaee10f4b",
+    "kind": "job.submitted",
+    "data": {
+      "state": "held",
+      "to": "040555666",
+      "pages": 2,
+      "warnings": []
+    }
+  },
+  {
+    "id": 25,
+    "ts": 1794417572.890309,
+    "job_id": null,
+    "kind": "fax.received",
+    "data": {
+      "id": "ae7a10b58b49",
+      "from": "040777888",
+      "pages": 1
+    }
+  }
+]

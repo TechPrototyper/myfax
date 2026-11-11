@@ -1,0 +1,17 @@
+[
+  {
+    "name": "default",
+    "number": "040123456",
+    "display_name": "Muster GmbH",
+    "address_lines": [
+      "Muster GmbH",
+      "Musterweg 1"
+    ],
+    "phone": "",
+    "email": "",
+    "timezone": "Europe/Berlin",
+    "resolution": "fine",
+    "cover_notice": null,
+    "transport": null
+  }
+]

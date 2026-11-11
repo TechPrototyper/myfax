@@ -43,6 +43,14 @@ docker build --target full -t myfax:full .     # + LibreOffice für Word/Excel/�
 Siehe `compose.yaml`. Token und Box-Kennwort als Secret-Dateien (`file:/run/secrets/…`).
 Die Box muss aus dem Container per HTTP erreichbar sein.
 
+## Apple-Clients
+
+`clients/MeinFaxKit` ist das gemeinsame Swift-Paket (API-Client, Modelle, Server-Kontexte mit
+Schlüsselbund, Ereignisstrom, Ampellogik für das Menüleisten-Symbol). `cd clients/MeinFaxKit && swift test`
+(27 Tests, davon 4 Integrationstests gegen einen laufenden Server mit
+`MYFAX_TEST_SERVER`/`MYFAX_TEST_TOKEN`). Die Fixtures unter `Tests/.../Fixtures` stammen aus dem echten
+Server. Der Schlüsselbund-Speicher ist nicht automatisiert getestet.
+
 ## Bausteine
 
 | Teil | Aufgabe |
@@ -83,5 +91,5 @@ Verbindungsaufbau (Teilfax möglich) · `14` Ausgang unklar · `15` Wartezeit ab
   Phasen und `--resolution standard`.
 * Faxeingang (`receive/fritz_smb.py`): aus dem bewährten Puller portiert und mit Fake-Box getestet, gegen eine echte Box noch nicht.
 * Transport-Treiber für Anbieter-APIs und Softfax (Asterisk/spandsp).
-* MCP-Server, DEVONthink-Auflösung im Client, Swift-Clients, Installer.
+* MCP-Server, DEVONthink-Auflösung im Client, Menüleisten-App, „Mein Fax“-App, Druckpfad, App Intents, AppleScript, Installer.
 * Rechte, Lizenz und Herkunft: siehe `NOTICE.md`.
