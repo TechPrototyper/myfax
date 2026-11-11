@@ -51,6 +51,22 @@ Schlüsselbund, Ereignisstrom, Ampellogik für das Menüleisten-Symbol). `cd cli
 `MYFAX_TEST_SERVER`/`MYFAX_TEST_TOKEN`). Die Fixtures unter `Tests/.../Fixtures` stammen aus dem echten
 Server. Der Schlüsselbund-Speicher ist nicht automatisiert getestet.
 
+### Menüleisten-App „Mein Fax Status“
+
+`clients/Apple` (XcodeGen; das `.xcodeproj` wird erzeugt und nicht eingecheckt):
+
+```bash
+brew install xcodegen
+cd clients/Apple && xcodegen generate
+xcodebuild -project MeinFax.xcodeproj -scheme MeinFaxMenu -derivedDataPath build -destination 'platform=macOS' test
+```
+
+Ampel (grün/gelb/rot), Sende- und Empfangslampe, Sendeablauf in Schritten, Leitungen, letzte Aufträge,
+Einstellungen (Server-Kontext im Schlüsselbund, Autostart). `MEINFAX_SERVER`/`MEINFAX_TOKEN` überschreiben
+den Kontext (Entwicklung). `MEINFAX_PREVIEW_DIR=/pfad` rendert alle Zustände als PNG ohne Server.
+Die Bundle-ID `dev.meinfax.local.*` ist **vorläufig** (Namensraum folgt mit dem Organisations-Account).
+Signiert wird lokal ad hoc. Der Empfang erscheint erst nach Ende der Übertragung (die Box meldet ihn nicht früher).
+
 ## Bausteine
 
 | Teil | Aufgabe |

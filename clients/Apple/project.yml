@@ -1,0 +1,61 @@
+name: MeinFax
+options:
+  # VORLAEUFIG: endgueltiger Namensraum folgt mit dem Organisations-Account (siehe README/NOTICE).
+  bundleIdPrefix: dev.meinfax.local
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"          # ad-hoc, nur lokal; Developer ID folgt mit dem Zertifikat
+    ENABLE_HARDENED_RUNTIME: YES
+    DEVELOPMENT_TEAM: ""
+packages:
+  MeinFaxKit:
+    path: ../MeinFaxKit
+targets:
+  MeinFaxMenu:
+    type: application
+    platform: macOS
+    sources: [MeinFaxMenu]
+    dependencies:
+      - package: MeinFaxKit
+    settings:
+      base:
+        PRODUCT_NAME: "Mein Fax Status"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.meinfax.local.menu
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES                       # nur Menüleiste, kein Dock-Symbol
+        INFOPLIST_KEY_CFBundleDisplayName: "Mein Fax Status"
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Mein Fax verbindet sich mit Ihrem Faxserver im lokalen Netzwerk."
+    info:
+      path: MeinFaxMenu/Info.plist
+      properties:
+        LSUIElement: true
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true                      # http zu localhost/LAN; entfernte Server per https
+  MeinFaxMenuTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [MeinFaxMenuTests]
+    dependencies:
+      - target: MeinFaxMenu
+      - package: MeinFaxKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.meinfax.local.menu.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Mein Fax Status.app/Contents/MacOS/Mein Fax Status"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  MeinFaxMenu:
+    build:
+      targets:
+        MeinFaxMenu: all
+    test:
+      targets: [MeinFaxMenuTests]

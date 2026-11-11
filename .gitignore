@@ -11,3 +11,6 @@ legacy_import/
 .build/
 .swiftpm/
 *.xcuserstate
+clients/Apple/*.xcodeproj/
+clients/Apple/build/
+clients/Apple/MeinFaxMenu/Info.plist
