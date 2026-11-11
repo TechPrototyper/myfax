@@ -14,6 +14,7 @@ enum AppSection: String, CaseIterable, Identifiable {
 final class Navigation {
     var section: AppSection = .send
     var selectedJob: String?
+    var selectedReceived: String?
 }
 
 /// Nimmt Dateien an, die per Dock-Symbol, „Öffnen mit“ oder den PDF-Dienst des Druckdialogs kommen.

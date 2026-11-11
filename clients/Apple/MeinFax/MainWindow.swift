@@ -20,7 +20,7 @@ struct MainWindow: View {
             switch nav.section {
             case .send: SendView(status: status, vm: send, nav: nav)
             case .sent: SentLogView(status: status, nav: nav)
-            case .received: ReceivedLogView(status: status)
+            case .received: ReceivedLogView(status: status, nav: nav)
             }
         }
         .toolbar {

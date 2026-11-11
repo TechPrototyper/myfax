@@ -45,7 +45,7 @@ struct SentLogView: View {
                 }
                 .overlay { if loaded && shown.isEmpty { ContentUnavailableView("Keine Faxe", systemImage: "tray", description: Text("Hier erscheint das Versandprotokoll.")) } }
             }
-            .frame(minWidth: 340, idealWidth: 420)
+            .frame(minWidth: 340, idealWidth: 420, maxHeight: .infinity)
             Group {
                 if let id = nav.selectedJob, let job = jobs.first(where: { $0.id == id }) {
                     JobDetail(status: status, job: job) { await reload() }
@@ -95,12 +95,12 @@ struct JobDetail: View {
                     Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 8) {
                         row("An", job.to)
                         row("Seiten", job.pages.map(String.init) ?? "–")
-                        row("Erstellt", job.createdDate.formatted(date: .abbreviated, time: .shortened))
+                        row("Erstellt", job.createdDate.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: "de_DE"))))
                         row("Versuche", "\(job.attempt)")
                         row("Leitung", job.transport ?? "–")
                         if let r = job.reasonText { row("Ergebnis", r) }
                         if let d = job.durationSeconds { row("Dauer", String(format: "%.0f s", d)) }
-                        if let e = job.error, job.state != .ok { row("Hinweis", e) }
+                        if let e = job.error, job.state != .ok, e != job.reasonText { row("Hinweis", e) }
                     }
                 }
                 actions
@@ -200,15 +200,16 @@ struct JobDetail: View {
 
 struct ReceivedLogView: View {
     @Bindable var status: StatusModel
+    @Bindable var nav: Navigation
     @State private var faxes: [ReceivedFax] = []
-    @State private var selected: String?
+    private var selected: String? { nav.selectedReceived }
     @State private var document: PDFDocument?
     @State private var loaded = false
     @State private var message: String?
 
     var body: some View {
         HSplitView {
-            List(faxes, selection: $selected) { fax in
+            List(faxes, selection: $nav.selectedReceived) { fax in
                 HStack(spacing: 10) {
                     Circle().fill(fax.ack ? .clear : Color.blue).frame(width: 9, height: 9)
                     VStack(alignment: .leading, spacing: 1) {
@@ -219,7 +220,7 @@ struct ReceivedLogView: View {
                     Text(relativeGerman(fax.date, now: status.now)).font(.caption).foregroundStyle(.tertiary)
                 }.tag(fax.id).padding(.vertical, 3)
             }
-            .frame(minWidth: 300, idealWidth: 340)
+            .frame(minWidth: 300, idealWidth: 340, maxHeight: .infinity)
             .overlay { if loaded && faxes.isEmpty { ContentUnavailableView("Keine Faxe empfangen", systemImage: "tray", description: Text("Eingegangene Faxe erscheinen hier.")) } }
             Group {
                 if let document {

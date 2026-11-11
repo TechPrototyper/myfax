@@ -19,7 +19,8 @@ enum DevSnapshot {
         if let name = env["MEINFAX_START_SECTION"], let s = AppSection(rawValue: name) { nav.section = s }
         try? await Task.sleep(for: .seconds(1.5))
         if env["MEINFAX_SELECT_FIRST"] == "1" {
-            if nav.section == .sent, let first = try? await status.client?.jobs().first { nav.selectedJob = first.id }
+            if nav.section == .sent, let all = try? await status.client?.jobs(), !all.isEmpty { nav.selectedJob = all[min(Int(env["MEINFAX_SELECT_INDEX"] ?? "0") ?? 0, all.count - 1)].id }
+            if nav.section == .received, let first = try? await status.client?.received(limit: 1).first { nav.selectedReceived = first.id }
             try? await Task.sleep(for: .seconds(1.5))
         }
         let scheme = env["MEINFAX_SCHEME"] == "light" ? NSAppearance.Name.aqua : .darkAqua
