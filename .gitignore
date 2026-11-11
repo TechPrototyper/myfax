@@ -20,3 +20,4 @@ clients/Apple/build/
 clients/Apple/build-release/
 clients/Apple/*.xcodeproj
 .build/
+clients/Apple/build-ios/

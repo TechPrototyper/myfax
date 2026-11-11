@@ -4,6 +4,7 @@ options:
   bundleIdPrefix: dev.meinfax.local
   deploymentTarget:
     macOS: "26.0"
+    iOS: "26.0"
   createIntermediateGroups: true
 settings:
   base:
@@ -84,6 +85,37 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [org.openxmlformats.wordprocessingml.document, com.microsoft.word.doc, org.openxmlformats.spreadsheetml.sheet]
+  MeinFaxiOS:
+    type: application
+    platform: iOS
+    sources: [MeinFaxiOS]
+    dependencies:
+      - package: MeinFaxKit
+      - package: MeinFaxKit
+        product: MeinFaxUI
+    settings:
+      base:
+        PRODUCT_NAME: "Mein Fax"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.meinfax.local.ios
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Mein Fax"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Mein Fax verbindet sich mit Ihrem Faxserver im lokalen Netzwerk."
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.business"
+    info:
+      path: MeinFaxiOS/Info.plist
+      properties:
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        CFBundleURLTypes:
+          - CFBundleURLName: Mein Fax
+            CFBundleURLSchemes: [meinfax]
+        UISupportsDocumentBrowser: false
+        LSSupportsOpeningDocumentsInPlace: true
   MeinFaxMenuTests:
     type: bundle.unit-test
     platform: macOS
@@ -98,6 +130,10 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Mein Fax Status.app/Contents/MacOS/Mein Fax Status"
         BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
+  MeinFaxiOS:
+    build:
+      targets:
+        MeinFaxiOS: all
   MeinFax:
     build:
       targets:

@@ -80,6 +80,13 @@ Webhook-Secret werden nie gemerkt. Entwicklerhilfe: `MEINFAX_SNAPSHOT_DIR` (nur 
 Ablehnung oder fehlender Rückfrage wird der Auftrag verworfen). AppleScript: `fax status`, `count unread faxes`,
 `prepare fax "040…" subject … reference … document …`, `send fax "040…" document … ` (Dialog, Standardknopf „Abbrechen“).
 
+### iOS / iPadOS „Mein Fax“
+
+Dritte Zielscheibe (`-scheme MeinFaxiOS`, Simulator: `-destination 'generic/platform=iOS Simulator'`): Senden (Datei auswählen,
+Rückfrage vor dem Versand), Gesendet mit Verlauf und Beleg, Empfangen mit PDF-Ansicht und Teilen, Einstellungen. Gleiche Kit-Bausteine
+wie am Mac. Im Simulator gegen den Mock-Server geprüft (Senden-Maske, Versandprotokoll); Empfang, Detailansicht und Versand
+auf dem Gerät nicht geprüft; Gerätebau braucht ein Entwicklerteam. Kurzbefehle, Teilen-Erweiterung und Scan fehlen noch.
+
 ## Installer (macOS)
 
 `installer/build-pkg.sh` baut `installer/out/MeinFax-<Version>.pkg` (beide Apps, universal, Release). Das Bauen braucht kein
@@ -138,5 +145,5 @@ Verbindungsaufbau (Teilfax möglich) · `14` Ausgang unklar · `15` Wartezeit ab
   Phasen und `--resolution standard`.
 * Faxeingang (`receive/fritz_smb.py`): aus dem bewährten Puller portiert und mit Fake-Box getestet, gegen eine echte Box noch nicht.
 * Transport-Treiber für Anbieter-APIs und Softfax (Asterisk/spandsp).
-* DEVONthink-Auflösung im Client, Druckpfad (PDF-Dienst-Verknüpfung ist angelegt), Installer signieren/notarisieren, iOS/iPadOS. Kurzbefehle und AppleScript sind gebaut; „Fax senden“ mit Rückfrage (Kurzbefehl und AppleScript) ist nur kompiliert, der Dialog nicht durchgespielt. Hauptapp (Senden, Versand- und Empfangsprotokoll) und MCP-Server sind gegen den Mock-Server geprüft, nicht gegen eine echte Box.
+* DEVONthink-Auflösung im Client, Druckpfad (PDF-Dienst-Verknüpfung ist angelegt), Installer signieren/notarisieren, iOS: Teilen-Erweiterung, Scan, Kurzbefehle. Kurzbefehle und AppleScript sind gebaut; „Fax senden“ mit Rückfrage (Kurzbefehl und AppleScript) ist nur kompiliert, der Dialog nicht durchgespielt. Hauptapp (Senden, Versand- und Empfangsprotokoll) und MCP-Server sind gegen den Mock-Server geprüft, nicht gegen eine echte Box.
 * Rechte, Lizenz und Herkunft: siehe `NOTICE.md`.
