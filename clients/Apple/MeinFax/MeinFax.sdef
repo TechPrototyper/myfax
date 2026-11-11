@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<dictionary title="Mein Fax">
+  <suite name="Mein Fax" code="MFax" description="Faxe vorbereiten, senden und abfragen.">
+    <command name="prepare fax" code="MFaxPrep" description="Öffnet die Sendemaske vorbelegt. Gesendet wird dabei nie.">
+      <cocoa class="MFPrepareFaxCommand"/>
+      <direct-parameter description="Faxnummer des Empfängers" type="text" optional="yes"/>
+      <parameter name="subject" code="Subj" type="text" optional="yes" description="Betreff für das Deckblatt">
+        <cocoa key="subject"/>
+      </parameter>
+      <parameter name="reference" code="Refn" type="text" optional="yes" description="Aktenzeichen für das Deckblatt (wird nie ergänzt)">
+        <cocoa key="reference"/>
+      </parameter>
+      <parameter name="document" code="Docu" type="file" optional="yes" description="Zu sendende Datei">
+        <cocoa key="document"/>
+      </parameter>
+    </command>
+    <command name="send fax" code="MFaxSend" description="Sendet eine Datei per Fax, nachdem der Benutzer Empfänger und Seitenzahl in einem Dialog bestätigt hat.">
+      <cocoa class="MFSendFaxCommand"/>
+      <direct-parameter description="Faxnummer des Empfängers" type="text"/>
+      <parameter name="document" code="Docu" type="file" description="Zu sendende Datei">
+        <cocoa key="document"/>
+      </parameter>
+      <parameter name="subject" code="Subj" type="text" optional="yes" description="Betreff für das Deckblatt">
+        <cocoa key="subject"/>
+      </parameter>
+      <parameter name="reference" code="Refn" type="text" optional="yes" description="Aktenzeichen für das Deckblatt (wird nie ergänzt)">
+        <cocoa key="reference"/>
+      </parameter>
+      <result type="text" description="Auftragsnummer des Faxes"/>
+    </command>
+    <command name="fax status" code="MFaxStat" description="Zustand des Faxservers: erreichbar, wartende und ungelesene Faxe.">
+      <cocoa class="MFStatusCommand"/>
+      <result type="text"/>
+    </command>
+    <command name="count unread faxes" code="MFaxUnrd" description="Anzahl der ungelesenen empfangenen Faxe.">
+      <cocoa class="MFUnreadCommand"/>
+      <result type="integer"/>
+    </command>
+  </suite>
+</dictionary>

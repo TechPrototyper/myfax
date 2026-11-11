@@ -60,6 +60,8 @@ targets:
     info:
       path: MeinFax/Info.plist
       properties:
+        NSAppleScriptEnabled: true
+        OSAScriptingDefinition: MeinFax.sdef
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         CFBundleURLTypes:
