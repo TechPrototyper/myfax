@@ -25,10 +25,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+mcp = ["mcp>=2"]
 
 [project.scripts]
 faxd = "myfax.server.main:main"
 fax = "myfax.cli.main:cli"
+fax-mcp = "myfax.mcp.server:main"
 
 [tool.setuptools.packages.find]
 include = ["myfax*"]

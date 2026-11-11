@@ -75,6 +75,16 @@ Empfangsprotokoll mit PDF-Vorschau. `meinfax://new?to=…&title=…&ref=…` fü
 Geöffnete Dateien (Dock, „Öffnen mit“, PDF-Dienst) landen im Sendeformular. Aktenzeichen, Betreff, z. Hd. und
 Webhook-Secret werden nie gemerkt. Entwicklerhilfe: `MEINFAX_SNAPSHOT_DIR` (nur mit entsperrter Sitzung nutzbar).
 
+## MCP-Server (`fax-mcp`)
+
+`pip install -e ".[mcp]"`, dann in der MCP-Konfiguration des Assistenten `fax-mcp` (stdio) eintragen; der Server-Kontext
+kommt wie bei der CLI aus `~/.config/myfax/config.yaml` oder `MYFAX_SERVER`/`MYFAX_TOKEN`. Werkzeuge: `fax_status`,
+`fax_list_jobs`, `fax_get_job`, `fax_list_received`, `fax_save_received`, `fax_mark_received_read`, `fax_prepare`,
+`fax_hold`, `fax_cancel`. **Ein Modell sendet nie von selbst:** `fax_prepare` legt den Auftrag nur angehalten an.
+`fax_release` gibt es nur mit `MYFAX_MCP_ALLOW_RELEASE=1` (oder `--allow-release`) und verlangt die Zielnummer als
+Bestätigung. Dateien liest der Server nur aus Verzeichnissen in `MYFAX_MCP_ROOTS` (durch `:` getrennt); ohne die Variable
+gehen nur Textfaxe.
+
 ## Bausteine
 
 | Teil | Aufgabe |
@@ -115,5 +125,5 @@ Verbindungsaufbau (Teilfax möglich) · `14` Ausgang unklar · `15` Wartezeit ab
   Phasen und `--resolution standard`.
 * Faxeingang (`receive/fritz_smb.py`): aus dem bewährten Puller portiert und mit Fake-Box getestet, gegen eine echte Box noch nicht.
 * Transport-Treiber für Anbieter-APIs und Softfax (Asterisk/spandsp).
-* MCP-Server, DEVONthink-Auflösung im Client, Druckpfad (PDF-Dienst-Verknüpfung ist angelegt), App Intents, AppleScript, Installer. Sende- und Protokollansichten der Hauptapp sind gebaut; Versandablauf live gegen den Mock-Server geprüft, die beiden Protokollansichten nur kompiliert.
+* DEVONthink-Auflösung im Client, Druckpfad (PDF-Dienst-Verknüpfung ist angelegt), App Intents, AppleScript, Installer, iOS/iPadOS. Hauptapp (Senden, Versand- und Empfangsprotokoll) und MCP-Server sind gegen den Mock-Server geprüft, nicht gegen eine echte Box.
 * Rechte, Lizenz und Herkunft: siehe `NOTICE.md`.
