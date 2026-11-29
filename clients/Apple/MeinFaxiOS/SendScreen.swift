@@ -13,69 +13,102 @@ struct SendScreen: View {
         NavigationStack {
             Form {
                 if status.context == nil {
-                    Section { Label("Kein Server eingerichtet. Öffnen Sie „Einstellungen“.", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+                    Section { WarningLabel("Kein Server eingerichtet. Öffnen Sie „Einstellungen“.") }
                 }
                 Section("Dokumente") {
                     ForEach(send.files) { f in
-                        HStack {
-                            Image(systemName: "doc.text").foregroundStyle(.secondary)
-                            VStack(alignment: .leading) {
-                                Text(f.name).lineLimit(1)
-                                Text(f.pages.map { "\($0) \($0 == 1 ? "Seite" : "Seiten")" } ?? ByteCountFormatter.string(fromByteCount: Int64(f.byteCount), countStyle: .file))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Button("Entfernen", systemImage: "xmark.circle.fill") { send.remove(f.id) }.labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+                        Label {
+                            Text(f.name).lineLimit(1).truncationMode(.middle)
+                            Text(f.pages.map(pagesGerman) ?? ByteCountFormatter.string(fromByteCount: Int64(f.byteCount), countStyle: .file))
+                        } icon: {
+                            Image(systemName: "doc.text")
                         }
                     }
-                    Button("Datei auswählen …", systemImage: "plus.circle") { importing = true }
-                    ForEach(send.fileProblems, id: \.self) { Text($0).font(.callout).foregroundStyle(.orange) }
+                    .onDelete { offsets in offsets.map { send.files[$0].id }.forEach(send.remove) }
+                    Button("Dateien hinzufügen …", systemImage: "plus") { importing = true }
+                    ForEach(send.fileProblems, id: \.self) { WarningLabel($0) }
                 }
                 Section {
-                    TextField("Faxnummer", text: $send.recipientsText, axis: .vertical).keyboardType(.phonePad)
+                    TextField("Faxnummer", text: $send.recipientsText, axis: .vertical)
+                        .keyboardType(.numbersAndPunctuation).textContentType(.telephoneNumber).autocorrectionDisabled()
                     TextField("Betreff (optional)", text: $send.draft.title)
-                } header: { Text("Empfänger") } footer: { Text("Mehrere Nummern mit Komma oder Zeilenumbruch trennen. Jede Nummer erhält ein eigenes Fax.") }
-                Section("Deckblatt") {
+                } header: {
+                    Text("Empfänger")
+                } footer: {
+                    Text("Mehrere Nummern mit Komma oder Zeilenumbruch trennen. Jede Nummer erhält ein eigenes Fax.")
+                }
+                Section {
                     Picker("Deckblatt", selection: $send.draft.cover.mode) {
                         Text("Automatisch").tag(CoverOptions.Mode.auto); Text("Immer").tag(CoverOptions.Mode.force); Text("Nie").tag(CoverOptions.Mode.off)
                     }
                     TextField("Aktenzeichen", text: $send.draft.cover.reference)
                     TextField("z. Hd.", text: $send.draft.cover.attn)
+                } header: {
+                    Text("Deckblatt")
+                } footer: {
+                    Text("Aktenzeichen, Betreff und z. Hd. gelten nur für dieses Fax.")
                 }
                 if let p = send.preview {
                     Section("Vorschau") {
-                        Label("\(p.pages) \(p.pages == 1 ? "Seite" : "Seiten") inkl. Deckblatt", systemImage: "doc.on.doc")
-                        ForEach(p.warnings, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).font(.callout) }
+                        Label(pagesGerman(p.pages) + (p.coverAdded ? " inkl. Deckblatt" : ""), systemImage: "doc.on.doc")
+                        ForEach(p.warnings, id: \.self) { WarningLabel($0) }
                     }
                 } else if let e = send.previewError {
-                    Section { Text(e).foregroundStyle(.red).font(.callout) }
+                    Section { WarningLabel(e) }
                 }
-                ForEach(send.issues.map(\.description), id: \.self) { Text($0).font(.callout).foregroundStyle(.secondary) }
-                Section {
-                    switch send.phase {
-                    case .sending: HStack { ProgressView(); Text("Wird übergeben …") }
-                    case .sent(let jobs):
-                        Label(jobs.count == 1 ? "Fax übergeben" : "\(jobs.count) Faxe übergeben", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-                        Button("Neues Fax") { send.reset() }
-                    case .failed(let m):
-                        Text(m).foregroundStyle(.red)
-                    case .editing: EmptyView()
-                    }
-                    Button { confirming = true } label: { Label("Senden", systemImage: "paperplane.fill").frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent).disabled(!send.canSend)
+                statusSection
+            }
+            .navigationTitle("Neues Fax")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Senden", systemImage: "paperplane.fill") { confirming = true }
+                        .disabled(!send.canSend)
+                        // Rückfrage vor dem Versand: gesendet wird erst nach der Bestätigung.
+                        .confirmationDialog(confirmTitle, isPresented: $confirming, titleVisibility: .visible) {
+                            Button("Senden") { Task { await send.send() } }
+                            Button("Abbrechen", role: .cancel) {}
+                        } message: { Text("Es wird erst nach dieser Bestätigung gesendet.") }
                 }
             }
-            .navigationTitle("Mein Fax")
             .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .image, .plainText, .rtf, .data], allowsMultipleSelection: true) { r in
                 if case .success(let urls) = r { Task { await send.addFiles(urls) } }
             }
-            .confirmationDialog(confirmTitle, isPresented: $confirming, titleVisibility: .visible) {
-                Button("Senden") { Task { await send.send() } }
-                Button("Abbrechen", role: .cancel) {}
-            } message: { Text("Es wird erst nach dieser Bestätigung gesendet.") }
+            .dropDestination(for: URL.self) { urls, _ in
+                Task { await send.addFiles(urls.filter(\.isFileURL)) }
+                return true
+            }
+            .scrollDismissesKeyboard(.interactively)
             .task(id: send.previewKey) {
                 try? await Task.sleep(for: .milliseconds(400))
                 if !Task.isCancelled { await send.refreshPreview() }
+            }
+        }
+    }
+
+    @ViewBuilder private var statusSection: some View {
+        switch send.phase {
+        case .sending:
+            Section { HStack(spacing: 10) { ProgressView(); Text("Wird übergeben …") } }
+        case .sent(let jobs):
+            Section {
+                Label {
+                    Text(jobs.count == 1 ? "Fax übergeben" : "\(jobs.count) Faxe übergeben")
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                }
+                Button("Neues Fax") { send.reset() }
+            } footer: {
+                Text("Den Verlauf finden Sie unter „Gesendet“.")
+            }
+        case .failed(let m):
+            Section { ErrorLabel(m) }
+        case .editing:
+            if !send.issues.isEmpty {
+                Section {
+                    ForEach(send.issues.map(\.description), id: \.self) { Text($0).foregroundStyle(.secondary) }
+                } header: {
+                    Text("Noch offen")
+                }
             }
         }
     }

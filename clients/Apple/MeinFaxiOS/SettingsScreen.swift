@@ -7,14 +7,20 @@ struct SettingsScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                ServerConnectionForm(model: status)
-                Section("Zustand") {
-                    LabeledContent("Verbindung", value: status.title)
-                    if let d = status.detail { Text(d).font(.callout).foregroundStyle(.secondary) }
+                Section("Verbindung") {
+                    LabeledContent("Zustand") {
+                        HStack(spacing: 6) { ConnectivityDot(status.light); Text(status.title) }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Zustand")
+                    .accessibilityValue(status.title)
                     LabeledContent("Server", value: status.serverLabel)
+                    if let d = status.detail { WarningLabel(d) }
                 }
+                ServerConnectionForm(model: status)
                 Section {
-                    Text("Aktenzeichen, Betreff und z. Hd. werden nie gemerkt. Gesendet wird nur nach ausdrücklicher Bestätigung.").font(.footnote).foregroundStyle(.secondary)
+                } footer: {
+                    Text("Gesendet wird nur nach Ihrer ausdrücklichen Bestätigung. Aktenzeichen, Betreff und z. Hd. werden nie gemerkt.")
                 }
             }
             .navigationTitle("Einstellungen")
