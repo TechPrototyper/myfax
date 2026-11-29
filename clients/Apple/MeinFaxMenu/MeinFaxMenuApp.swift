@@ -18,7 +18,8 @@ struct MeinFaxMenuApp: App {
         } label: {
             Image(nsImage: StatusIcon.image(light: model.light, sending: model.sendingLamp,
                                             receiving: model.receivingLamp, blinkOn: model.blinkOn))
-                .accessibilityLabel("Mein Fax: \(model.title)")
+                .accessibilityLabel("Mein Fax")
+                .accessibilityValue(model.title + (model.sendingLamp ? ", Fax wird gesendet" : "") + (model.receivingLamp ? ", Fax empfangen" : ""))
         }
         .menuBarExtraStyle(.window)
 

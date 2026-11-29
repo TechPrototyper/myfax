@@ -9,15 +9,22 @@ struct SettingsView: View {
     @State private var loginError: String?
 
     var body: some View {
-        Form {
-            ServerConnectionForm(model: model)
-            Section("Start") {
-                Toggle("Beim Anmelden starten", isOn: Binding(get: { loginItem }, set: { setLoginItem($0) }))
-                if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
+        TabView {
+            Tab("Allgemein", systemImage: "gearshape") {
+                Form {
+                    Section {
+                        Toggle("Bei der Anmeldung öffnen", isOn: Binding(get: { loginItem }, set: { setLoginItem($0) }))
+                        if let loginError { ErrorLabel(loginError) }
+                    }
+                }.formStyle(.grouped)
+            }
+            Tab("Server", systemImage: "network") {
+                Form { ServerConnectionForm(model: model) }.formStyle(.grouped)
             }
         }
-        .formStyle(.grouped)
         .frame(width: 480)
+        .fixedSize(horizontal: false, vertical: true)
+        .environment(\.locale, Locale(identifier: "de_DE"))
     }
 
     private func setLoginItem(_ on: Bool) {
@@ -25,7 +32,7 @@ struct SettingsView: View {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             loginError = nil
         } catch {
-            loginError = "Autostart nicht möglich: \(error.localizedDescription)"
+            loginError = "Das Anmeldeobjekt konnte nicht geändert werden: \(error.localizedDescription)"
         }
         loginItem = SMAppService.mainApp.status == .enabled
     }
