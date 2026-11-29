@@ -7,18 +7,26 @@ struct SettingsView: View {
     @State private var pdfServiceError: String?
 
     var body: some View {
-        Form {
-            ServerConnectionForm(model: status)
-            Section("Druckdialog") {
-                Toggle("„An Mein Fax senden“ im PDF-Menü des Druckdialogs anbieten", isOn: Binding(
-                    get: { pdfServiceOn }, set: { set($0) }))
-                Text("Im Druckdialog unter „PDF“ erscheint dann „An Mein Fax senden“. Die PDF öffnet sich hier in der Sendemaske.")
-                    .font(.caption).foregroundStyle(.secondary)
-                if let pdfServiceError { Text(pdfServiceError).font(.caption).foregroundStyle(.red) }
+        TabView {
+            Tab("Server", systemImage: "network") {
+                Form { ServerConnectionForm(model: status) }.formStyle(.grouped)
+            }
+            Tab("Drucken", systemImage: "printer") {
+                Form {
+                    Section("Druckdialog") {
+                        Toggle(isOn: Binding(get: { pdfServiceOn }, set: { set($0) })) {
+                            Text("„An Mein Fax senden“ im PDF-Menü anbieten")
+                            Text("Im Druckdialog erscheint unter „PDF“ der Eintrag „An Mein Fax senden“. Die PDF-Datei wird in die Sendemaske gelegt, gesendet wird erst nach Ihrem Klick auf „Senden“.")
+                        }
+                        if let pdfServiceError { ErrorLabel(pdfServiceError) }
+                    }
+                }.formStyle(.grouped)
             }
         }
-        .formStyle(.grouped)
+        .scenePadding(.bottom)
         .frame(width: 520)
+        .fixedSize(horizontal: false, vertical: true)
+        .environment(\.locale, Locale(identifier: "de_DE"))
     }
 
     private func set(_ on: Bool) {

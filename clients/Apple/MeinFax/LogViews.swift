@@ -5,6 +5,8 @@ import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+private let german = Locale(identifier: "de_DE")
+
 // MARK: - Versandprotokoll
 
 struct SentLogView: View {
@@ -15,6 +17,7 @@ struct SentLogView: View {
     @State private var search = ""
     @State private var loaded = false
     @State private var error: String?
+    @State private var sortOrder = [KeyPathComparator(\Job.created, order: .reverse)]
 
     enum Filter: String, CaseIterable, Identifiable {
         case all = "Alle", open = "Offen", failed = "Fehlgeschlagen"
@@ -28,33 +31,66 @@ struct SentLogView: View {
             case .open: [.queued, .held, .running].contains(j.state)
             case .failed: [.failed, .unknown, .expired].contains(j.state)
             }
-        }.filter { search.isEmpty || $0.to.contains(search) || $0.title.localizedCaseInsensitiveContains(search) }
+        }
+        .filter { search.isEmpty || $0.to.contains(search) || $0.title.localizedCaseInsensitiveContains(search) }
+        .sorted(using: sortOrder)
     }
 
+    private var selectedJob: Job? { nav.selectedJob.flatMap { id in jobs.first { $0.id == id } } }
+
     var body: some View {
-        HSplitView {
-            VStack(spacing: 0) {
-                HStack {
-                    Picker("", selection: $filter) { ForEach(Filter.allCases) { Text($0.rawValue).tag($0) } }
-                        .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 320)
-                    Spacer()
-                }.padding(12)
-                if let error { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange).padding(.horizontal, 12) }
-                List(shown, selection: $nav.selectedJob) { job in
-                    JobRow(job: job, now: status.now).tag(job.id).padding(.vertical, 3)
-                }
-                .overlay { if loaded && shown.isEmpty { ContentUnavailableView("Keine Faxe", systemImage: "tray", description: Text("Hier erscheint das Versandprotokoll.")) } }
+        Table(shown, selection: $nav.selectedJob, sortOrder: $sortOrder) {
+            TableColumn("Betreff", value: \.displayTitle) { job in
+                Label { Text(job.displayTitle) } icon: { JobStateIcon(job.state) }
+                    .accessibilityElement(children: .combine)
             }
-            .frame(minWidth: 340, idealWidth: 420, maxHeight: .infinity)
+            .width(min: 130, ideal: 220)
+            TableColumn("Empfänger", value: \.to) { Text($0.to).monospacedDigit() }
+                .width(min: 96, ideal: 112, max: 150)
+            TableColumn("Status", value: \.stateTitle) { Text($0.stateTitle).foregroundStyle(.secondary) }
+                .width(min: 90, ideal: 120)
+            TableColumn("Erstellt", value: \.created) { job in
+                Text(job.createdDate, format: Date.FormatStyle().day(.twoDigits).month(.twoDigits).year(.twoDigits).hour().minute().locale(german))
+                    .monospacedDigit().foregroundStyle(.secondary)
+                    .help(relativeGerman(job.createdDate, now: status.now))
+            }
+            .width(min: 104, ideal: 108, max: 130)
+        }
+        .overlay {
+            if let error, jobs.isEmpty {
+                ContentUnavailableView("Versandprotokoll nicht verfügbar", systemImage: "exclamationmark.triangle", description: Text(error))
+            } else if loaded && jobs.isEmpty {
+                ContentUnavailableView("Keine Faxe", systemImage: "paperplane", description: Text("Gesendete und geplante Faxe erscheinen hier."))
+            } else if loaded && shown.isEmpty {
+                if search.isEmpty {
+                    ContentUnavailableView("Keine Treffer", systemImage: "line.3.horizontal.decrease.circle", description: Text("Kein Fax passt zum Filter „\(filter.rawValue)“."))
+                } else {
+                    ContentUnavailableView.search(text: search)
+                }
+            }
+        }
+        .inspector(isPresented: $nav.showJobInspector) {
             Group {
-                if let id = nav.selectedJob, let job = jobs.first(where: { $0.id == id }) {
+                if let job = selectedJob {
                     JobDetail(status: status, job: job) { await reload() }
                 } else {
-                    ContentUnavailableView("Kein Fax ausgewählt", systemImage: "paperplane", description: Text("Wählen Sie links ein Fax, um Verlauf und Beleg zu sehen."))
+                    ContentUnavailableView("Kein Fax ausgewählt", systemImage: "paperplane", description: Text("Wählen Sie ein Fax, um Verlauf und Beleg zu sehen."))
                 }
-            }.frame(minWidth: 320)
+            }
+            .inspectorColumnWidth(min: 270, ideal: 300, max: 440)
+        }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("Filter", selection: $filter) { ForEach(Filter.allCases) { Text($0.rawValue).tag($0) } }
+                    .pickerStyle(.segmented).help("Versandprotokoll filtern")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button("Informationen", systemImage: "sidebar.trailing") { nav.showJobInspector.toggle() }
+                    .help(nav.showJobInspector ? "Informationen ausblenden" : "Informationen einblenden")
+            }
         }
         .searchable(text: $search, prompt: "Nummer oder Betreff")
+        .navigationSubtitle(loaded ? "\(shown.count) \(shown.count == 1 ? "Fax" : "Faxe")" : "")
         .task(id: status.activity.lastEventID) { await reload() }
         .task(id: status.context?.server) { await reload() }
     }
@@ -69,6 +105,7 @@ struct SentLogView: View {
     }
 }
 
+/// Informationen zu einem Auftrag im Inspektor: Kopf, Details, Aktionen, Verlauf.
 struct JobDetail: View {
     @Bindable var status: StatusModel
     let job: Job
@@ -76,73 +113,86 @@ struct JobDetail: View {
     @State private var events: [FaxEvent] = []
     @State private var busy = false
     @State private var message: String?
+    @State private var confirmingForce = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+        Form {
+            Section {
                 HStack(spacing: 12) {
-                    Image(systemName: Self.symbol(job.state)).font(.system(size: 34)).foregroundStyle(Self.color(job.state))
-                    VStack(alignment: .leading) {
-                        Text(job.title.isEmpty ? "Fax an \(job.to)" : job.title).font(.title3.weight(.semibold))
-                        Text(Self.stateText(job)).foregroundStyle(.secondary)
+                    JobStateIcon(job.state).font(.largeTitle)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(job.displayTitle).font(.headline).textSelection(.enabled)
+                        Text(job.stateTitle).foregroundStyle(.secondary)
                     }
                 }
+                .accessibilityElement(children: .combine)
                 if job.failureKind == .afterConnect {
-                    Label("Die Übertragung brach nach dem Verbindungsaufbau ab. Der Empfänger kann ein Teilfax erhalten haben.", systemImage: "exclamationmark.triangle.fill")
-                        .font(.callout).foregroundStyle(.orange)
+                    WarningLabel("Die Übertragung brach nach dem Verbindungsaufbau ab. Der Empfänger kann ein Teilfax erhalten haben.")
                 }
-                Card {
-                    Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 8) {
-                        row("An", job.to)
-                        row("Seiten", job.pages.map(String.init) ?? "–")
-                        row("Erstellt", job.createdDate.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: "de_DE"))))
-                        row("Versuche", "\(job.attempt)")
-                        row("Leitung", job.transport ?? "–")
-                        if let r = job.reasonText { row("Ergebnis", r) }
-                        if let d = job.durationSeconds { row("Dauer", String(format: "%.0f s", d)) }
-                        if let e = job.error, job.state != .ok, e != job.reasonText { row("Hinweis", e) }
+                if let message { ErrorLabel(message) }
+            }
+            Section("Details") {
+                row("An", job.to)
+                row("Seiten", job.pages.map(String.init) ?? "–")
+                row("Erstellt", job.createdDate.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(german)))
+                row("Versuche", "\(job.attempt)")
+                row("Leitung", job.transport ?? "–")
+                if let r = job.reasonText { row("Ergebnis", r) }
+                if let d = job.durationSeconds {
+                    row("Dauer", Duration.seconds(d.rounded()).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated).locale(german)))
+                }
+                if let e = job.error, job.state != .ok, e != job.reasonText { row("Hinweis", e) }
+            }
+            if hasActions {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) { actions }.disabled(busy)
+                }
+            }
+            Section("Verlauf") {
+                if events.isEmpty { Text("Noch keine Einträge").foregroundStyle(.secondary) }
+                ForEach(events) { ev in
+                    LabeledContent {
+                        Text(ev.date, format: Date.FormatStyle(time: .standard).locale(german)).monospacedDigit()
+                    } label: {
+                        Text(ev.germanText)
                     }
                 }
-                actions
-                if let message { Text(message).font(.callout).foregroundStyle(.red) }
-                SectionTitle("Verlauf")
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(events) { ev in
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(ev.date, format: .dateTime.hour().minute().second()).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                            Text(Self.eventText(ev)).font(.callout)
-                        }
-                    }
-                }
-            }.padding(20)
+            }
+        }
+        .formStyle(.grouped)
+        .confirmationDialog("Fax an \(job.to) trotzdem erneut senden?", isPresented: $confirmingForce) {
+            Button("Erneut senden") { act { _ = try await $0.resubmit(job.id, force: true) } }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Der Ausgang des ersten Versuchs ist unklar. Ein erneutes Senden kann das Fax doppelt zustellen.")
         }
         .task(id: "\(job.id)-\(status.activity.lastEventID)") {
             events = ((try? await status.client?.events(jobID: job.id)) ?? []).filter { $0.kind != "hook.result" }
         }
     }
 
+    private var hasActions: Bool { job.state.isTerminal || job.state == .held || job.state == .queued }
+
     @ViewBuilder private var actions: some View {
-        HStack {
-            if job.state == .ok || job.state.isTerminal {
-                Button("Beleg öffnen", systemImage: "doc.richtext") { Task { await openFile(job.state == .ok ? .archive : .report) } }
-            }
-            if [.failed, .cancelled, .expired].contains(job.state) {
-                Button("Erneut senden", systemImage: "arrow.clockwise") { act { _ = try await $0.resubmit(job.id) } }
-            }
-            if job.state == .unknown {
-                Button("Trotzdem erneut senden …", systemImage: "arrow.clockwise") { act { _ = try await $0.resubmit(job.id, force: true) } }
-                    .help("Der Ausgang ist unklar; ein erneutes Senden kann doppelt zustellen.")
-            }
-            if job.state == .held { Button("Freigeben", systemImage: "play.fill") { act { _ = try await $0.release(job.id) } } }
-            if job.state == .queued {
-                Button("Zurückhalten", systemImage: "pause.fill") { act { _ = try await $0.hold(job.id) } }
-                Button("Abbrechen", systemImage: "xmark", role: .destructive) { act { _ = try await $0.cancel(job.id) } }
-            }
-        }.disabled(busy)
+        if job.state == .ok || job.state.isTerminal {
+            Button("Beleg öffnen", systemImage: "doc.richtext") { Task { await openFile(job.state == .ok ? .archive : .report) } }
+        }
+        if [.failed, .cancelled, .expired].contains(job.state) {
+            Button("Erneut senden", systemImage: "arrow.clockwise") { act { _ = try await $0.resubmit(job.id) } }
+        }
+        if job.state == .unknown {
+            Button("Trotzdem erneut senden …", systemImage: "arrow.clockwise") { confirmingForce = true }
+                .help("Der Ausgang ist unklar; ein erneutes Senden kann doppelt zustellen.")
+        }
+        if job.state == .held { Button("Freigeben", systemImage: "play.fill") { act { _ = try await $0.release(job.id) } } }
+        if job.state == .queued {
+            Button("Zurückhalten", systemImage: "pause.fill") { act { _ = try await $0.hold(job.id) } }
+            Button("Versand abbrechen", systemImage: "xmark", role: .destructive) { act { _ = try await $0.cancel(job.id) } }
+        }
     }
 
     private func row(_ k: String, _ v: String) -> some View {
-        GridRow { Text(k).foregroundStyle(.secondary); Text(v).textSelection(.enabled) }
+        LabeledContent(k) { Text(v).textSelection(.enabled).multilineTextAlignment(.trailing) }
     }
 
     private func act(_ op: @escaping @Sendable (FaxClient) async throws -> Void) {
@@ -164,36 +214,6 @@ struct JobDetail: View {
             NSWorkspace.shared.open(url)
         } catch { message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
     }
-
-    static func symbol(_ s: JobState) -> String {
-        switch s {
-        case .ok: "checkmark.circle.fill"; case .failed: "xmark.octagon.fill"; case .running: "paperplane.circle.fill"
-        case .queued: "clock.fill"; case .held: "pause.circle.fill"; case .cancelled, .expired: "slash.circle.fill"
-        default: "questionmark.circle.fill"
-        }
-    }
-    static func color(_ s: JobState) -> Color {
-        switch s { case .ok: .green; case .failed: .red; case .running, .queued: .blue; case .unknown: .orange; default: .secondary }
-    }
-    static func stateText(_ j: Job) -> String {
-        switch j.state {
-        case .ok: "Gesendet"; case .failed: "Fehlgeschlagen"; case .running: "Wird gesendet"
-        case .queued: "Wartet auf den Versand"; case .held: "Zurückgehalten"; case .cancelled: "Abgebrochen"
-        case .expired: "Verfallen, nie gesendet"; case .unknown: "Ausgang unklar"; case .unrecognized: "–"
-        }
-    }
-    static func eventText(_ ev: FaxEvent) -> String {
-        switch ev.kind {
-        case "job.submitted": return "Übergeben"
-        case "job.started": return "Versuch \(ev.data["attempt"]?.int ?? 1) gestartet"
-        case "job.phase": return (ev.phase?.germanLabel ?? "Phase") + (ev.progress.map { " · \($0) %" } ?? "")
-        case "job.retry": return "Wiederholung eingeplant"
-        case "job.delayed": return "Verzögert: \(ev.data["reason"]?.string ?? "Leitung nicht verfügbar")"
-        case "job.finished": return "Beendet: \(ev.data["state"]?.string ?? "–")"
-        case "job.state": return "Zustand: \(ev.data["state"]?.string ?? "–")"
-        default: return ev.kind
-        }
-    }
 }
 
 // MARK: - Empfangsprotokoll
@@ -204,42 +224,53 @@ struct ReceivedLogView: View {
     @State private var faxes: [ReceivedFax] = []
     private var selected: String? { nav.selectedReceived }
     @State private var document: PDFDocument?
+    @State private var shareURL: URL?
     @State private var loaded = false
     @State private var message: String?
 
     var body: some View {
         HSplitView {
             List(faxes, selection: $nav.selectedReceived) { fax in
-                HStack(spacing: 10) {
-                    Circle().fill(fax.ack ? .clear : Color.blue).frame(width: 9, height: 9)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(fax.fromNumber.map { "Von \($0)" } ?? "Unbekannter Absender").font(.body.weight(fax.ack ? .regular : .semibold))
-                        Text("\(fax.pages ?? 0) \(fax.pages == 1 ? "Seite" : "Seiten")").font(.caption).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Text(relativeGerman(fax.date, now: status.now)).font(.caption).foregroundStyle(.tertiary)
-                }.tag(fax.id).padding(.vertical, 3)
+                ReceivedRow(fax: fax, now: status.now).tag(fax.id).padding(.vertical, 2)
             }
-            .frame(minWidth: 300, idealWidth: 340, maxHeight: .infinity)
-            .overlay { if loaded && faxes.isEmpty { ContentUnavailableView("Keine Faxe empfangen", systemImage: "tray", description: Text("Eingegangene Faxe erscheinen hier.")) } }
-            Group {
-                if let document {
-                    PDFPreview(document: document)
-                } else {
-                    ContentUnavailableView("Kein Fax ausgewählt", systemImage: "doc.text.magnifyingglass")
+            .overlay {
+                if loaded && faxes.isEmpty {
+                    ContentUnavailableView("Keine Faxe", systemImage: "tray", description: Text("Empfangene Faxe erscheinen hier."))
                 }
-            }.frame(minWidth: 360)
+            }
+            .frame(minWidth: 260, idealWidth: 320, maxWidth: 420, maxHeight: .infinity)
+            Group {
+                if let message {
+                    ContentUnavailableView("Fax nicht verfügbar", systemImage: "exclamationmark.triangle", description: Text(message))
+                } else if let document {
+                    PDFPreview(document: document)
+                        .accessibilityLabel("Faxvorschau")
+                } else {
+                    ContentUnavailableView("Kein Fax ausgewählt", systemImage: "doc.text.magnifyingglass", description: Text("Wählen Sie ein Fax, um es anzuzeigen."))
+                }
+            }
+            .frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
         }
         .toolbar {
-            ToolbarItemGroup {
-                Button("Gelesen", systemImage: "checkmark.circle") { Task { await markRead() } }.disabled(current == nil || current?.ack == true)
-                Button("Sichern …", systemImage: "square.and.arrow.down") { save() }.disabled(document == nil)
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button("Als gelesen markieren", systemImage: "envelope.open") { Task { await markRead() } }
+                    .disabled(current == nil || current?.ack == true)
+                    .help("Als gelesen markieren")
+                Button("Sichern …", systemImage: "square.and.arrow.down") { save() }
+                    .disabled(document == nil)
+                    .keyboardShortcut("s")
+                    .help("Fax als PDF sichern (⌘S)")
+                if let shareURL {
+                    ShareLink(item: shareURL).help("Teilen")
+                } else {
+                    Button("Teilen", systemImage: "square.and.arrow.up") {}.disabled(true)
+                }
             }
         }
+        .navigationSubtitle(status.unread > 0 ? "\(status.unread) ungelesen" : "")
         .task(id: status.activity.lastReceivedAt) { await reload() }
         .task(id: status.context?.server) { await reload() }
         .task(id: selected) { await loadSelected() }
-        .safeAreaInset(edge: .bottom) { if let message { Text(message).font(.callout).foregroundStyle(.red).padding(8) } }
     }
 
     private var current: ReceivedFax? { faxes.first { $0.id == selected } }
@@ -251,11 +282,17 @@ struct ReceivedLogView: View {
     }
 
     private func loadSelected() async {
-        guard let id = selected, let client = status.client else { document = nil; return }
+        guard let id = selected, let client = status.client else { document = nil; shareURL = nil; message = nil; return }
         do {
-            document = PDFDocument(data: try await client.receivedFile(id)); message = nil
+            let data = try await client.receivedFile(id)
+            document = PDFDocument(data: data); message = nil
+            let url = FileManager.default.temporaryDirectory.appending(path: "Fax-empfangen-\(id.prefix(8)).pdf")
+            shareURL = (try? data.write(to: url)) != nil ? url : nil
             if current?.ack == false { await markRead() }
-        } catch { message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
+        } catch {
+            document = nil; shareURL = nil
+            message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
     }
 
     private func markRead() async {

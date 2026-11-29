@@ -6,6 +6,7 @@ options:
     macOS: "26.0"
     iOS: "26.0"
   createIntermediateGroups: true
+  developmentLanguage: de            # Systemtexte (Menüs, Dialoge, Zurück-Taste) erscheinen deutsch
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -39,6 +40,7 @@ targets:
     info:
       path: MeinFaxMenu/Info.plist
       properties:
+        CFBundleLocalizations: [de]
         LSUIElement: true
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true                      # http zu localhost/LAN; entfernte Server per https
@@ -61,6 +63,7 @@ targets:
     info:
       path: MeinFax/Info.plist
       properties:
+        CFBundleLocalizations: [de]
         NSAppleScriptEnabled: true
         OSAScriptingDefinition: MeinFax.sdef
         NSAppTransportSecurity:
@@ -109,6 +112,7 @@ targets:
     info:
       path: MeinFaxiOS/Info.plist
       properties:
+        CFBundleLocalizations: [de]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         CFBundleURLTypes:

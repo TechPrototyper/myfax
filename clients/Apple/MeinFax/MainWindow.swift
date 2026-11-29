@@ -6,6 +6,8 @@ struct MainWindow: View {
     @Bindable var status: StatusModel
     @Bindable var send: SendViewModel
     @Bindable var nav: Navigation
+    @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         NavigationSplitView {
@@ -14,8 +16,8 @@ struct MainWindow: View {
                     .badge(s == .received ? status.unread : 0)
                     .tag(s)
             }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 240)
-            .safeAreaInset(edge: .bottom) { ConnectionFooter(status: status) }
+            .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
+            .safeAreaInset(edge: .bottom, spacing: 0) { ConnectionFooter(status: status) }
         } detail: {
             switch nav.section {
             case .send: SendView(status: status, vm: send, nav: nav)
@@ -23,33 +25,29 @@ struct MainWindow: View {
             case .received: ReceivedLogView(status: status, nav: nav)
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("Neues Fax", systemImage: "square.and.pencil") { send.reset(); nav.section = .send }
-            }
-        }
-        .navigationTitle("Mein Fax")
-        .frame(minWidth: 860, minHeight: 600)
+        .navigationTitle(nav.section.title)
+        .frame(minWidth: 860, minHeight: 560)
         .environment(\.locale, Locale(identifier: "de_DE"))
+        .task { await DevSnapshot.run(status: status, send: send, nav: nav, openSettings: { openSettings() }, openHelp: { openWindow(id: "help") }) }
     }
 }
 
+/// Verbindungszustand am Fuß der Seitenleiste.
 struct ConnectionFooter: View {
     @Bindable var status: StatusModel
-    var body: some View {
-        HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 9, height: 9)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(status.title).font(.callout)
-                Text(status.serverLabel).font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
-        }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .help(status.detail ?? "")
-    }
 
-    private var color: Color {
-        switch status.light { case .green: .green; case .yellow: .yellow; case .red: .red }
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            ConnectivityDot(status.light)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(status.title).font(.callout)
+                Text(status.detail ?? status.serverLabel).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Verbindung")
+        .accessibilityValue("\(status.title), \(status.detail ?? "Server \(status.serverLabel)")")
     }
 }
